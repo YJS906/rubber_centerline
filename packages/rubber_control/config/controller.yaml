@@ -1,0 +1,32 @@
+rubber_control:
+  ros__parameters:
+    body_frame: base_link
+    fixed_frame: odom
+    controller: pd
+    command_interface: ackermann
+    command_topic: /rubber_control/test/ack_cmd
+    # Set an explicit speed at launch; the default produces stop commands.
+    base_speed_mps: 0.0
+    path_gap_hold_s: 1.0
+    max_speed_mps: 0.7
+    max_acceleration_mps2: 0.4
+    control_rate_hz: 50.0
+    input_max_age_s: 0.3
+    input_wall_timeout_s: 0.5
+    max_tf_age_s: 0.15
+    future_tolerance_s: 0.05
+    max_roll_pitch_rad: 0.1
+    max_path_points: 2000
+    diagnostic_hz: 1.0
+    # PD gains; physical tuning remains vehicle-specific.
+    kp: 2.0
+    kd: 0.05
+    tau_d: 0.1
+    min_dt_s: 0.001
+    max_dt_s: 0.5
+    lookahead_radius_m: 0.5
+    fallback_max_x: 1.0
+    pure_pursuit_lookahead_m: 0.3
+    wheelbase_m: 0.2
+    delta_limit_rad: 0.511
+    max_steering_rate_rad_s: 1.0

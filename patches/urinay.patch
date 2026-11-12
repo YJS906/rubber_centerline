@@ -1,0 +1,649 @@
+diff --git a/include/modules/DelaunayTri.hpp b/include/modules/DelaunayTri.hpp
+index 4f57f9c..0cbe63e 100644
+--- a/include/modules/DelaunayTri.hpp
++++ b/include/modules/DelaunayTri.hpp
+@@ -10,13 +10,14 @@
+ 
+ 
+ #pragma once
++#include <string>
+ 
+ #include <cmath>
+ #include <iostream>
+ #include <vector>
+ 
+ #include "utils/definitions.hpp"
+-#include "utils/Logger.hpp"
++
+ #include "structures/Triangle.hpp"
+ 
+ /**
+diff --git a/include/modules/WayComputer.hpp b/include/modules/WayComputer.hpp
+index b7438b8..dca3bdc 100644
+--- a/include/modules/WayComputer.hpp
++++ b/include/modules/WayComputer.hpp
+@@ -9,17 +9,14 @@
+  */
+ 
+ #pragma once
++#include <string>
++#include <functional>
+ 
+-#include <custom_msgs/PathLimits.h>
+-#include <nav_msgs/Odometry.h>
+-#include <eigen_conversions/eigen_msg.h>
+-#include <ros/ros.h>
+-#include <tf/transform_datatypes.h>
+ 
+ #include <fstream>
+ #include <queue>
+ 
+-#include "modules/Visualization.hpp"
++
+ #include "structures/Trace.hpp"
+ #include "structures/TraceBuffer.hpp"
+ #include "structures/Vector.hpp"
+@@ -28,7 +25,7 @@
+ #include "utils/Failsafe.hpp"
+ #include "utils/constants.hpp"
+ #include "utils/definitions.hpp"
+-#include "utils/Logger.hpp"
++
+ 
+ /**
+  * @brief A class that has all tools and functions to compute the Way.
+@@ -61,7 +58,7 @@ class WayComputer {
+   /**
+    * @brief Last data timestamp.
+    */
+-  std_msgs::Header lastHeader_;
++
+ 
+   /**
+    * @brief Whether or not \a way_ has its loop closed.
+@@ -144,6 +141,13 @@ class WayComputer {
+   void computeWay(const std::vector<Edge> &edges, const Params::WayComputer::Search &params);
+ 
+  public:
++  // Negative cost rejects a candidate; nonnegative cost augments its heuristic.
++  // This callback is also applied during relaxed search.
++  std::function<double(const Trace *, const Edge &)> candidateCost;
++  // Optional bounded beam search, ranking whole paths rather than node counts.
++  std::function<double(const Trace &)> traceCost;
++  size_t beamWidth = 24;
++  const Trace &getTrace() const { return wayToPublish_; }
+   /**
+    * @brief Construct a new Way Computer object.
+    *
+@@ -156,7 +160,8 @@ class WayComputer {
+    *
+    * @param[in] data
+    */
+-  void stateCallback(const nav_msgs::Odometry::ConstPtr &data);
++  // Coordinates are explicitly local (+x forward), not an odometry claim.
++  void setLocalFrame();
+ 
+   /**
+    * @brief Takes the Delaunay triangle set and computes the Way.
+@@ -164,7 +169,7 @@ class WayComputer {
+    * @param[in,out] triangulation
+    * @param[in] header
+    */
+-  void update(TriangleSet &triangulation, const std_msgs::Header &header);
++  void update(TriangleSet &triangulation);
+ 
+   /**
+    * @brief Returns if the loop has been closed.
+@@ -202,5 +207,7 @@ class WayComputer {
+    * @brief Returns the centerline and track limits in custom_msgs format
+    * in global coordinates.
+    */
+-  custom_msgs::PathLimits getPathLimits() const;
+-};
+\ No newline at end of file
++  bool relaxationUsed = false;
++  size_t triangleCount = 0;
++  size_t normalPathSize = 0;
++};
+diff --git a/include/structures/Circle.hpp b/include/structures/Circle.hpp
+index cc721d1..04ea046 100644
+--- a/include/structures/Circle.hpp
++++ b/include/structures/Circle.hpp
+@@ -9,6 +9,7 @@
+  */
+ 
+ #pragma once
++#include <string>
+ 
+ #include <cmath>
+ #include <iostream>
+diff --git a/include/structures/Edge.hpp b/include/structures/Edge.hpp
+index 20bda8f..aa314b0 100644
+--- a/include/structures/Edge.hpp
++++ b/include/structures/Edge.hpp
+@@ -9,6 +9,7 @@
+  */
+ 
+ #pragma once
++#include <string>
+ 
+ #include "structures/Node.hpp"
+ #include "utils/constants.hpp"
+diff --git a/include/structures/Node.hpp b/include/structures/Node.hpp
+index 38f091b..f81b1f4 100644
+--- a/include/structures/Node.hpp
++++ b/include/structures/Node.hpp
+@@ -9,10 +9,8 @@
+  */
+ 
+ #pragma once
++#include <string>
+ 
+-#include <geometry_msgs/Point.h>
+-#include <custom_msgs/ConeWithId.h>
+-#include <ros/ros.h>
+ 
+ #include <Eigen/Geometry>
+ #include <cmath>
+@@ -88,7 +86,7 @@ class Node {
+    *
+    * @param[in] c
+    */
+-  Node(const custom_msgs::ConeWithId &c);
++
+ 
+   /**
+    * @brief Returns the Node x local coordinate.
+diff --git a/include/structures/Point.hpp b/include/structures/Point.hpp
+index 80d2c9e..f4c32df 100644
+--- a/include/structures/Point.hpp
++++ b/include/structures/Point.hpp
+@@ -9,8 +9,8 @@
+  */
+ 
+ #pragma once
++#include <string>
+ 
+-#include <geometry_msgs/Point.h>
+ 
+ #include <cmath>
+ #include <iostream>
+@@ -115,7 +115,7 @@ class Point {
+   /**
+    * @brief Converts the point to a geometry_msgs::Point.
+    */
+-  geometry_msgs::Point gmPoint() const;
++
+ 
+   /**
+    * @brief Returns the coordinate of the position specified by \a ind.
+diff --git a/include/structures/Trace.hpp b/include/structures/Trace.hpp
+index 0c457a1..9ab6072 100644
+--- a/include/structures/Trace.hpp
++++ b/include/structures/Trace.hpp
+@@ -9,8 +9,8 @@
+  */
+ 
+ #pragma once
++#include <string>
+ 
+-#include <ros/ros.h>
+ 
+ #include <iostream>
+ #include <memory>
+diff --git a/include/structures/TraceBuffer.hpp b/include/structures/TraceBuffer.hpp
+index 159e593..c4bde41 100644
+--- a/include/structures/TraceBuffer.hpp
++++ b/include/structures/TraceBuffer.hpp
+@@ -9,8 +9,8 @@
+  */
+ 
+ #pragma once
++#include <string>
+ 
+-#include <ros/ros.h>
+ #include <list>
+ #include <deque>
+ 
+diff --git a/include/structures/Triangle.hpp b/include/structures/Triangle.hpp
+index 9c6622f..3139140 100644
+--- a/include/structures/Triangle.hpp
++++ b/include/structures/Triangle.hpp
+@@ -9,6 +9,7 @@
+  */
+ 
+ #pragma once
++#include <string>
+ 
+ #include <algorithm>
+ #include <array>
+diff --git a/include/structures/Vector.hpp b/include/structures/Vector.hpp
+index 3832eb0..ed04700 100644
+--- a/include/structures/Vector.hpp
++++ b/include/structures/Vector.hpp
+@@ -9,6 +9,7 @@
+  */
+ 
+ #pragma once
++#include <string>
+ 
+ #include "structures/Point.hpp"
+ 
+diff --git a/include/utils/Failsafe.hpp b/include/utils/Failsafe.hpp
+index ff588b6..f9e8bf4 100644
+--- a/include/utils/Failsafe.hpp
++++ b/include/utils/Failsafe.hpp
+@@ -9,6 +9,7 @@
+  */
+ 
+ #pragma once
++#include <string>
+ 
+ #include "utils/Params.hpp"
+ #include "utils/constants.hpp"
+diff --git a/include/utils/KDTree.hpp b/include/utils/KDTree.hpp
+index ebee793..7ee292f 100644
+--- a/include/utils/KDTree.hpp
++++ b/include/utils/KDTree.hpp
+@@ -15,6 +15,7 @@
+ #define UTILS_KDTREE_HPP
+ 
+ #pragma once
++#include <string>
+ 
+ #include <algorithm>
+ #include <cmath>
+diff --git a/include/utils/Params.hpp b/include/utils/Params.hpp
+index a2f96ab..adf3642 100644
+--- a/include/utils/Params.hpp
++++ b/include/utils/Params.hpp
+@@ -9,9 +9,8 @@
+  */
+ 
+ #pragma once
++#include <string>
+ 
+-#include <ros/package.h>
+-#include <ros/ros.h>
+ 
+ /**
+  * @brief Represents all the parameters that the program needs divided into
+@@ -22,7 +21,7 @@
+  */
+ class Params {
+  public:
+-  Params(ros::NodeHandle *const nh);
++  Params() = default;
+   struct Main {
+     std::string input_cones_topic, input_pose_topic, output_full_topic, output_partial_topic;
+     std::string markers_full_topic, markers_partial_topic;
+diff --git a/include/utils/constants.hpp b/include/utils/constants.hpp
+index f4eac69..6c2a27d 100644
+--- a/include/utils/constants.hpp
++++ b/include/utils/constants.hpp
+@@ -9,6 +9,7 @@
+  */
+ 
+ #pragma once
++#include <string>
+ 
+ #include <cstdint>
+ 
+diff --git a/include/utils/definitions.hpp b/include/utils/definitions.hpp
+index eb44061..cb75ec1 100644
+--- a/include/utils/definitions.hpp
++++ b/include/utils/definitions.hpp
+@@ -9,6 +9,7 @@
+  */
+ 
+ #pragma once
++#include <string>
+ 
+ #include <unordered_set>
+ 
+diff --git a/src/modules/DelaunayTri.cpp b/src/modules/DelaunayTri.cpp
+index 64a7e18..95048e6 100644
+--- a/src/modules/DelaunayTri.cpp
++++ b/src/modules/DelaunayTri.cpp
+@@ -41,7 +41,6 @@ Triangle DelaunayTri::superTriangle(const std::vector<Node> &nodes) {
+ /* ----------------------------- Public Methods ----------------------------- */
+ 
+ TriangleSet DelaunayTri::compute(const std::vector<Node> &nodes) {
+-  Logger::tick("triangulation");
+   if (nodes.size() < 3) return {};
+ 
+   TriangleSet triangulation;
+@@ -99,7 +98,6 @@ TriangleSet DelaunayTri::compute(const std::vector<Node> &nodes) {
+     }
+   }
+ 
+-  Logger::tock("triangulation");
+ 
+   return triangulation;
+ }
+\ No newline at end of file
+diff --git a/src/modules/WayComputer.cpp b/src/modules/WayComputer.cpp
+index a320801..75decd5 100644
+--- a/src/modules/WayComputer.cpp
++++ b/src/modules/WayComputer.cpp
+@@ -13,7 +13,6 @@
+ /* ----------------------------- Private Methods ---------------------------- */
+ 
+ void WayComputer::filterTriangulation(TriangleSet &triangulation) const {
+-  Logger::tick("filter triangulation");
+   auto it = triangulation.begin();
+   while (it != triangulation.end()) {
+     bool removeTriangle = false;
+@@ -40,7 +39,6 @@ void WayComputer::filterTriangulation(TriangleSet &triangulation) const {
+     else
+       it++;
+   }
+-  Logger::tock("filter triangulation");
+ }
+ 
+ std::pair<double, double> WayComputer::getHeuristic(const Point &actPos, const Edge &nextEdge, const Vector &actDir, const Trace *actTrace, const Params::WayComputer::Search &params) const {
+@@ -146,13 +144,17 @@ void WayComputer::findNextEdges(std::vector<HeurInd> &nextEdges, const Trace *ac
+     // if (actEdge) std::cout << *actEdge;
+     // else std::cout << "NONE";
+     // std::cout << " TO: " << edges[nextPossibleEdgeInd];
++    const double extraCost = candidateCost ? candidateCost(actTrace, edges[nextPossibleEdgeInd]) : 0.0;
++    if (extraCost < 0.0) continue;
+     std::pair<double, double> heuristic = this->getHeuristic(actPos, edges[nextPossibleEdgeInd], actDir, actTrace, params);
++    heuristic.first += extraCost;
+     if (heuristic.first <= params.max_next_heuristic) privilege_runner.emplace_back(heuristic, nextPossibleEdgeInd);
+   }
+ 
+   // Copy the n best HeurInd(s) into the nextEdges vector, according to
+   // cppreference.com, this is O(nlogn)
+-  nextEdges.resize(std::min(privilege_runner.size(), (size_t)params.max_search_options));
++  const size_t options = traceCost ? std::min(beamWidth, size_t(8)) : size_t(params.max_search_options);
++  nextEdges.resize(std::min(privilege_runner.size(), options));
+   std::partial_sort_copy(privilege_runner.begin(), privilege_runner.end(), nextEdges.begin(), nextEdges.end());
+ 
+   // Filter by angle, try to remove midpoints that should be the overnext one.
+@@ -165,7 +167,7 @@ void WayComputer::findNextEdges(std::vector<HeurInd> &nextEdges, const Trace *ac
+   // -> midpoint_0 -> midpoint_1 -> midpoint_2
+   // If this is done again, this grows exponentially.
+   auto iter = nextEdges.begin();
+-  while (nextEdges.size() > 1 and iter != nextEdges.end()) {
++  while (!traceCost and nextEdges.size() > 1 and iter != nextEdges.end()) {
+     if (iter == nextEdges.begin()) {
+       iter++;
+       continue;
+@@ -235,6 +237,40 @@ void WayComputer::computeWay(const std::vector<Edge> &edges, const Params::WayCo
+                  [](const Edge &e) -> Point { return e.midPoint(); });
+   KDTree midpointsKDT(midpoints);
+ 
++  if (traceCost) {
++    // Keep terminal prefixes as options: an extra midpoint must not silently
++    // overrule a more consistent path. Depth and beam width bound the work.
++    std::vector<Trace> frontier(1), next;
++    Trace best;
++    double bestCost=std::numeric_limits<double>::infinity();
++    const size_t depthLimit=params.max_way_horizon_size ? params.max_way_horizon_size : 12;
++    auto less=[&](const Trace &a,const Trace &b) {
++      const double x=traceCost(a), y=traceCost(b);
++      return x==y ? a.length()>b.length() : x<y;
++    };
++    for (size_t depth=0;depth<depthLimit && !frontier.empty();++depth) {
++      next.clear();
++      for (const Trace &trace:frontier) {
++        std::vector<HeurInd> choices;
++        findNextEdges(choices,trace.empty() ? nullptr : &trace,midpointsKDT,edges,params);
++        for (const auto &choice:choices) {
++          Trace extended=trace;
++          extended.addEdge(edges[choice.second],choice.first.first);
++          if (extended.size()>=2) {
++            const double cost=traceCost(extended);
++            if (cost<bestCost) {bestCost=cost;best=extended;}
++          }
++          next.push_back(extended);
++        }
++      }
++      std::stable_sort(next.begin(),next.end(),less);
++      if (next.size()>beamWidth) next.resize(beamWidth);
++      frontier.swap(next);
++    }
++    way_=best;wayToPublish_=best;isLoopClosed_=false;
++    return;
++  }
++
+   // Find the longest and with lower heuristic Trace. Search will be conducted
+   // through a tree. All traces will be stored in a trace buffer and only the
+   // n best traces will be maintained.
+@@ -243,7 +279,7 @@ void WayComputer::computeWay(const std::vector<Edge> &edges, const Params::WayCo
+ 
+   // Main outer loop, every iteration of this loop will involve adding one
+   // midpoint to the path.
+-  while (ros::ok() and (!params.max_way_horizon_size or traceBuffer.bestTrace().sizeAheadOfCar() <= params.max_way_horizon_size)) {
++  while ((!params.max_way_horizon_size or traceBuffer.bestTrace().sizeAheadOfCar() <= params.max_way_horizon_size)) {
+     // Perform tree search and break the loop if no next edges are found
+     bool canContinue = this->treeSearch(traceBuffer, midpointsKDT, edges, params);
+     
+@@ -264,7 +300,6 @@ void WayComputer::computeWay(const std::vector<Edge> &edges, const Params::WayCo
+     if (traceBuffer.bestTraceWithBuffer().buffer.size() >= params.tree_search_max_height) {
+       traceBuffer.setEdgeAsDefinitive(*(traceBuffer.bestTraceWithBuffer().buffer.front()));
+     }
+-    Visualization::getInstance().visualize(traceBuffer);
+   }
+   // Now take best Trace as our next Way
+   this->way_ = traceBuffer.bestTrace().trimLoopClosure();
+@@ -279,22 +314,20 @@ WayComputer::WayComputer(const Params::WayComputer &params) : params_(params) {
+   this->generalFailsafe_.initGeneral(this->params_.search, this->params_.general_failsafe_safetyFactor, this->params_.failsafe_max_way_horizon_size);
+ }
+ 
+-void WayComputer::stateCallback(const nav_msgs::Odometry::ConstPtr &data) {
+-  tf::poseMsgToEigen(data->pose.pose, this->localTf_);
+-
+-  this->localTf_ = this->localTf_.inverse();
+-
++void WayComputer::setLocalFrame() {
++  this->localTf_ = Eigen::Affine3d::Identity();
+   this->localTfValid_ = true;
+ }
+ 
+-void WayComputer::update(TriangleSet &triangulation, const std_msgs::Header &header) {
++void WayComputer::update(TriangleSet &triangulation) {
+   // #0: Update last way (this will be used to calculate the raplan flag).
+   //     And update stamp.
+   this->lastWay_ = this->way_;
+-  this->lastHeader_ = header;
++  this->relaxationUsed = false;
+   
+   // #1: Remove all triangles which we know will not be part of the track.
+   this->filterTriangulation(triangulation);
++  this->triangleCount = triangulation.size();
+   
+   // #2: Extract all midpoints without repetitions, do that through an EdgeSet
+   // so no midpoint is got twice.
+@@ -319,23 +352,21 @@ void WayComputer::update(TriangleSet &triangulation, const std_msgs::Header &hea
+   
+   // #4: Perform the search through the midpoints in order to obtain a way
+   //     using normal parameters.
+-  Logger::tick("path computation");
+   this->computeWay(edgeVec, this->params_.search);
+ 
++  this->normalPathSize = this->way_.size();
+   // #5: Check failsafe(s)
+   if (this->params_.general_failsafe and this->way_.sizeAheadOfCar() < MIN_FAILSAFE_WAY_SIZE and !this->isLoopClosed_) {
+-    Logger::logwarn("FAILSAFE ACTIVATED!");
++    this->relaxationUsed = true;
++    const Trace normal = this->way_;
+     this->computeWay(edgeVec, this->generalFailsafe_);
++    if (traceCost && normal.size()>=2 && (way_.size()<2 || traceCost(normal)<=traceCost(way_))) {
++      way_=normal;wayToPublish_=normal;
++    }
+   }
+ 
+-  Logger::tock("path computation");
+ 
+   // #6: Visualize
+-  Logger::tick("visualization");
+-  Visualization::getInstance().setHeader(header);
+-  Visualization::getInstance().visualize(edgeSet);
+-  Visualization::getInstance().visualize(this->wayToPublish_);
+-  Logger::tock("visualization");
+ }
+ 
+ const bool &WayComputer::isLoopClosed() const {
+@@ -363,35 +394,3 @@ std::vector<Point> WayComputer::getPath() const {
+ Tracklimits WayComputer::getTracklimits() const {
+   return this->wayToPublish_.getTracklimits();
+ }
+-
+-custom_msgs::PathLimits WayComputer::getPathLimits() const {
+-  custom_msgs::PathLimits res;
+-  res.header = this->lastHeader_;
+-
+-  // res.replan indicates if the Way is different from last iteration's
+-  res.new_path = this->way_ != this->lastWay_;
+-
+-  // res.tracklimits.replan indicates if the n midpoints in front of the car
+-  // have varied from last iteration
+-  res.new_close_midpoints = this->way_.vitalMidpointsChanged(this->lastWay_);
+-
+-  // Fill path
+-  std::vector<Point> path = this->wayToPublish_.getPath();
+-  res.path.reserve(path.size());
+-  for (const Point &p : path) {
+-    res.path.push_back(p.gmPoint());
+-  }
+-
+-  // Fill Tracklimits
+-  Tracklimits tracklimits = this->wayToPublish_.getTracklimits();
+-  res.tracklimits_left.reserve(tracklimits.first.size());
+-  for (const Node &n : tracklimits.first) {
+-    res.tracklimits_left.push_back(n.pointGlobal().gmPoint());
+-  }
+-  res.tracklimits_right.reserve(tracklimits.second.size());
+-  for (const Node &n : tracklimits.second) {
+-    res.tracklimits_right.push_back(n.pointGlobal().gmPoint());
+-  }
+-
+-  return res;
+-}
+\ No newline at end of file
+diff --git a/src/structures/Node.cpp b/src/structures/Node.cpp
+index a9c7731..9322b4a 100644
+--- a/src/structures/Node.cpp
++++ b/src/structures/Node.cpp
+@@ -9,6 +9,7 @@
+  */
+ 
+ #include "structures/Node.hpp"
++#include <stdexcept>
+ 
+ const uint32_t Node::SUPERTRIANGLE_BASEID;
+ uint32_t Node::superTriangleNodeNum = 0;
+@@ -25,11 +26,10 @@ Node::Node(const double &x, const double &y)
+ 
+ Node::Node(const double &x, const double &y, const double &xGlobal, const double &yGlobal, const uint32_t &id)
+     : point_(x, y), pointGlobal_(xGlobal, yGlobal), id(id), belongsToSuperTriangle_(false) {
+-  if (this->id >= (1 << HASH_SHIFT_NUM) - 3) ROS_ERROR("[urinay] Cone ID is above the allowed threshold, see utils/constants.hpp/HASH_SHIFT_NUM");
++  if (this->id >= (1 << HASH_SHIFT_NUM) - 3) throw std::invalid_argument("Cone ID exceeds hash limit");
+ }
+ 
+-Node::Node(const custom_msgs::ConeWithId &c)
+-    : Node(c.position.x, c.position.y, c.position.x, c.position.y, c.id) {}
++
+ 
+ const double &Node::x() const {
+   return this->point_.x;
+diff --git a/src/structures/Point.cpp b/src/structures/Point.cpp
+index 41021ba..763e401 100644
+--- a/src/structures/Point.cpp
++++ b/src/structures/Point.cpp
+@@ -18,7 +18,7 @@ Point::Point(const double &x, const double &y) : x(x), y(y) {}
+ 
+ template <typename T>
+ Point::Point(const T &point) : x(point.x), y(point.y) {}
+-template Point::Point<geometry_msgs::Point>(const geometry_msgs::Point &);
++
+ 
+ /**
+  * PRIVATE METHODS
+@@ -92,13 +92,7 @@ Point Point::transformed(const Eigen::Affine3d &tf) const {
+   return Point(product.x(), product.y());
+ }
+ 
+-geometry_msgs::Point Point::gmPoint() const {
+-  geometry_msgs::Point res;
+-  res.x = this->x;
+-  res.y = this->y;
+-  res.z = 0.0;
+-  return res;
+-}
++
+ 
+ const double &Point::at(const size_t &ind) const {
+   switch (ind) {
+diff --git a/src/structures/Trace.cpp b/src/structures/Trace.cpp
+index 8b05668..6771ccd 100644
+--- a/src/structures/Trace.cpp
++++ b/src/structures/Trace.cpp
+@@ -9,6 +9,8 @@
+  */
+ 
+ #include "structures/Trace.hpp"
++#include <stdexcept>
++#define URINAY_REQUIRE(expr) do { if (!(expr)) throw std::runtime_error("Urinay invariant: " #expr); } while (0)
+ 
+ /* ----------------------------- Private Methods ---------------------------- */
+ 
+@@ -69,7 +71,7 @@ double Trace::length() const {
+ size_t Trace::sizeAheadOfCar() const { return this->size() - this->sizeToCar_; }
+ 
+ Trace Trace::before(const uint64_t &num) const {
+-  ROS_ASSERT(this->size() + 1 >= num);
++  URINAY_REQUIRE(this->size() + 1 >= num);
+   std::shared_ptr<Connection> aux = p;
+   for (uint64_t i = 0; i < num; i++) {
+     aux = aux->before;
+@@ -78,7 +80,7 @@ Trace Trace::before(const uint64_t &num) const {
+ }
+ 
+ Trace Trace::first() const {
+-  ROS_ASSERT(not empty());
++  URINAY_REQUIRE(not empty());
+   std::shared_ptr<Connection> lastNotEmpty = p;
+   while (lastNotEmpty->before != nullptr) {
+     lastNotEmpty = lastNotEmpty->before;
+@@ -87,7 +89,7 @@ Trace Trace::first() const {
+ }
+ 
+ Trace Trace::second() const {
+-  ROS_ASSERT(this->size() >= 2);
++  URINAY_REQUIRE(this->size() >= 2);
+   std::shared_ptr<Connection> aux = this->p;
+   while (aux->size > 2) {
+     aux = aux->before;
+@@ -96,17 +98,17 @@ Trace Trace::second() const {
+ }
+ 
+ const Edge &Trace::edge() const {
+-  ROS_ASSERT(not empty());
++  URINAY_REQUIRE(not empty());
+   return this->p->edge;
+ }
+ 
+ const Edge &Trace::beforeBack() const {
+-  ROS_ASSERT(this->size() >= 2);
++  URINAY_REQUIRE(this->size() >= 2);
+   return this->p->before->edge;
+ }
+ 
+ const double &Trace::heur() const {
+-  ROS_ASSERT(not empty());
++  URINAY_REQUIRE(not empty());
+   return this->p->heur;
+ }
+ 
+@@ -326,7 +328,7 @@ Tracklimits Trace::getTracklimits() const {
+ 
+   res.first.reserve(this->size());
+   res.second.reserve(this->size());
+-  Point pAnt(-50, edges.back()->midPointGlobal().y);  // This only works in a global, the -50 is arbitrary
++  Point pAnt(edges.back()->midPointGlobal().x - 1.0, edges.back()->midPointGlobal().y);  // Local +x; adapter rotates sensor coordinates into the requested heading.
+ 
+   const Node *left, *firstLeft;
+   const Node *right, *firstRight;

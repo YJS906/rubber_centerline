@@ -1,0 +1,284 @@
+{
+  "build_type": "Release",
+  "coordinate_tolerance_m": 1e-09,
+  "gate": "Per-scan min5+arc count >=3; blocked scans skip planning and clear path/side history. No activation timer.",
+  "bags": [
+    {
+      "bag": "YJS-BAG",
+      "scans": 392,
+      "allowed": 203,
+      "blocked": 189,
+      "baseline_paths": 250,
+      "gated_paths": 201,
+      "strict_arc_filter_paths": 188,
+      "masks_match_reference": true,
+      "all_legacy_candidates_preserved": true,
+      "allowed_paths_match_independent_legacy": true,
+      "changed_allowed_paths_vs_uninterrupted_baseline": 24,
+      "mean_process_us": 1038.2482576530613,
+      "max_process_us": 4106.521
+    },
+    {
+      "bag": "cone_drive_20261106_220844",
+      "scans": 372,
+      "allowed": 271,
+      "blocked": 101,
+      "baseline_paths": 250,
+      "gated_paths": 243,
+      "strict_arc_filter_paths": 174,
+      "masks_match_reference": true,
+      "all_legacy_candidates_preserved": true,
+      "allowed_paths_match_independent_legacy": true,
+      "changed_allowed_paths_vs_uninterrupted_baseline": 23,
+      "mean_process_us": 1046.2264838709677,
+      "max_process_us": 3015.039
+    },
+    {
+      "bag": "cones_20261103_220649",
+      "scans": 623,
+      "allowed": 384,
+      "blocked": 239,
+      "baseline_paths": 172,
+      "gated_paths": 159,
+      "strict_arc_filter_paths": 67,
+      "masks_match_reference": true,
+      "all_legacy_candidates_preserved": true,
+      "allowed_paths_match_independent_legacy": true,
+      "changed_allowed_paths_vs_uninterrupted_baseline": 0,
+      "mean_process_us": 704.3391364365971,
+      "max_process_us": 2366.693
+    },
+    {
+      "bag": "cones_20261103_234829",
+      "scans": 625,
+      "allowed": 374,
+      "blocked": 251,
+      "baseline_paths": 393,
+      "gated_paths": 317,
+      "strict_arc_filter_paths": 176,
+      "masks_match_reference": true,
+      "all_legacy_candidates_preserved": true,
+      "allowed_paths_match_independent_legacy": true,
+      "changed_allowed_paths_vs_uninterrupted_baseline": 7,
+      "mean_process_us": 773.7573472,
+      "max_process_us": 2428.708
+    },
+    {
+      "bag": "rosbag2_2026_11_05-01_25_02",
+      "scans": 376,
+      "allowed": 308,
+      "blocked": 68,
+      "baseline_paths": 307,
+      "gated_paths": 304,
+      "strict_arc_filter_paths": 279,
+      "masks_match_reference": true,
+      "all_legacy_candidates_preserved": true,
+      "allowed_paths_match_independent_legacy": true,
+      "changed_allowed_paths_vs_uninterrupted_baseline": 3,
+      "mean_process_us": 1663.6053936170213,
+      "max_process_us": 10753.28
+    },
+    {
+      "bag": "rubber_20261108_001740",
+      "scans": 381,
+      "allowed": 324,
+      "blocked": 57,
+      "baseline_paths": 322,
+      "gated_paths": 321,
+      "strict_arc_filter_paths": 319,
+      "masks_match_reference": true,
+      "all_legacy_candidates_preserved": true,
+      "allowed_paths_match_independent_legacy": true,
+      "changed_allowed_paths_vs_uninterrupted_baseline": 0,
+      "mean_process_us": 1928.2965538057742,
+      "max_process_us": 7620.413
+    },
+    {
+      "bag": "rubber_20261108_001832",
+      "scans": 343,
+      "allowed": 321,
+      "blocked": 22,
+      "baseline_paths": 322,
+      "gated_paths": 321,
+      "strict_arc_filter_paths": 318,
+      "masks_match_reference": true,
+      "all_legacy_candidates_preserved": true,
+      "allowed_paths_match_independent_legacy": true,
+      "changed_allowed_paths_vs_uninterrupted_baseline": 0,
+      "mean_process_us": 2006.0452857142857,
+      "max_process_us": 6606.925
+    },
+    {
+      "bag": "rubber_20261108_222805",
+      "scans": 403,
+      "allowed": 305,
+      "blocked": 98,
+      "baseline_paths": 322,
+      "gated_paths": 300,
+      "strict_arc_filter_paths": 246,
+      "masks_match_reference": true,
+      "all_legacy_candidates_preserved": true,
+      "allowed_paths_match_independent_legacy": true,
+      "changed_allowed_paths_vs_uninterrupted_baseline": 5,
+      "mean_process_us": 1352.3449627791563,
+      "max_process_us": 3896.697
+    },
+    {
+      "bag": "rubber_sensor_20261106_033636",
+      "scans": 370,
+      "allowed": 270,
+      "blocked": 100,
+      "baseline_paths": 263,
+      "gated_paths": 260,
+      "strict_arc_filter_paths": 234,
+      "masks_match_reference": true,
+      "all_legacy_candidates_preserved": true,
+      "allowed_paths_match_independent_legacy": true,
+      "changed_allowed_paths_vs_uninterrupted_baseline": 0,
+      "mean_process_us": 1060.8685,
+      "max_process_us": 3955.046
+    },
+    {
+      "bag": "rubber_sensor_20261106_034319",
+      "scans": 324,
+      "allowed": 241,
+      "blocked": 83,
+      "baseline_paths": 267,
+      "gated_paths": 241,
+      "strict_arc_filter_paths": 221,
+      "masks_match_reference": true,
+      "all_legacy_candidates_preserved": true,
+      "allowed_paths_match_independent_legacy": true,
+      "changed_allowed_paths_vs_uninterrupted_baseline": 25,
+      "mean_process_us": 1292.7435185185186,
+      "max_process_us": 3151.854
+    }
+  ],
+  "total_scans": 4209,
+  "passed": true,
+  "stack_ros": {
+    "passed": true,
+    "matched_bag_frames": 403,
+    "max_abs_coordinate_error_m": 0.0,
+    "command_messages": 659,
+    "checks": [
+      "all_bag_paths_match_through_native_ROS_node",
+      "no_visualization_legacy_observation_or_actuator_topics",
+      "paused_clock_wall_timeout_stops_planner_and_controller",
+      "advancing_clock_scan_timeout",
+      "unexpected_frame_stops",
+      "invalid_scan_stops",
+      "missing_tf_stops",
+      "clock_rewind_resets_epoch",
+      "finite_bounded_commands"
+    ],
+    "topics": {
+      "/clock": [
+        "rosgraph_msgs/msg/Clock"
+      ],
+      "/parameter_events": [
+        "rcl_interfaces/msg/ParameterEvent"
+      ],
+      "/rosout": [
+        "rcl_interfaces/msg/Log"
+      ],
+      "/rubber_cone/trajectory": [
+        "rubber_control_msgs/msg/ConeTrajectory"
+      ],
+      "/rubber_control/status": [
+        "diagnostic_msgs/msg/DiagnosticArray"
+      ],
+      "/rubber_control/test/ack_cmd": [
+        "ackermann_msgs/msg/AckermannDrive"
+      ],
+      "/scan": [
+        "sensor_msgs/msg/LaserScan"
+      ],
+      "/tf": [
+        "tf2_msgs/msg/TFMessage"
+      ],
+      "/tf_static": [
+        "tf2_msgs/msg/TFMessage"
+      ]
+    }
+  },
+  "controller_ros": {
+    "passed": true,
+    "synthetic": true,
+    "checks": [
+      "startup_stop",
+      "junho_pd_and_rotated_sensor_tf",
+      "gap_keeps_last_speed_and_steering",
+      "gap_deadline_not_renewed_by_new_stop_messages",
+      "expired_geometry_can_hold_command_with_fresh_tf",
+      "expired_geometry_cannot_extend_command_deadline",
+      "obstacle_stops_immediately",
+      "gap_after_obstacle_does_not_restart",
+      "gap_does_not_mask_stale_tf",
+      "gap_wall_deadline_with_frozen_clock",
+      "resume_after_gap_hold",
+      "arc_gate_bypasses_command_hold_immediately",
+      "arc_gate_reopens_with_fresh_path",
+      "tracked_only_path_follows",
+      "held_path_half_speed",
+      "held_deadline",
+      "scale_zero_even_with_path",
+      "empty_path_stop",
+      "nan_scale_stop",
+      "nan_geometry_stop",
+      "missing_path_tf_stop",
+      "stale_body_tf_stop",
+      "missing_path_stop",
+      "oversized_validity_rejected",
+      "clock_rewind_stop",
+      "new_path_after_rewind",
+      "frozen_clock_and_replay_stop",
+      "resume_after_fresh_input",
+      "old_publisher_cannot_revive_path",
+      "steering_angle_limit",
+      "steering_slew_limit",
+      "normal_shutdown_zero_command",
+      "optional_pure_pursuit",
+      "no_markers_or_actuator_topic"
+    ],
+    "command_count": 937,
+    "maximum_speed": 0.30000001192092896,
+    "maximum_abs_steering": 0.5109999775886536
+  },
+  "cpp_tests": {
+    "gtest_cases": 29,
+    "colcon_reported_total": 34,
+    "errors": 0,
+    "failures": 0,
+    "new_arc_gate_tests": 4
+  },
+  "limits": [
+    "Recorded open-loop scans/poses; no physical vehicle drive test.",
+    "Gate closure resets path and side history; resumed paths can differ from uninterrupted legacy history.",
+    "Runtime processing is native C++; launch and test orchestration use ROS tooling."
+  ],
+  "source_sha256": {
+    "src/rubber_control/packages/rubber_cone_cpp/src/core.cpp": "0a99fcf3d0f2572af27666cffde41c4456e937f4fb43c06c173d38513089fdc8",
+    "src/rubber_control/packages/rubber_cone_cpp/src/core.hpp": "2f04c70bb4330abf97c9d65016574b4fb17d2e69d461a37077f23256dd5f78e8",
+    "src/rubber_control/packages/rubber_cone_cpp/src/geometry.cpp": "f60a8d759aa157acf76af09ff445ed663edf2c7405115250b53b23fe141809ed",
+    "src/rubber_control/packages/rubber_cone_cpp/src/arc_gate.cpp": "c1278dc5ba05da5201d7da737ff3f7bb04baed136498457302422f36cac2bac9",
+    "src/rubber_control/packages/rubber_cone/config/good_rubber.yaml": "a0104a9b8f1401fbfb42d0b3e976753217dae2d6ef77438773a662217b71022c"
+  },
+  "live_bag_cycle": {
+    "bag": "rubber_20261108_222805",
+    "received": 404,
+    "processed": 403,
+    "missing_tf": 1,
+    "original_paths": 322,
+    "arc_paths": 300,
+    "left_boundaries": 223,
+    "right_boundaries": 223,
+    "arc_cones": 1,
+    "last_path_points": 0,
+    "last_left_points": 0,
+    "last_right_points": 0,
+    "last_stamp_ns": 1794144526269570000,
+    "mean_processing_us": 6349.49,
+    "max_processing_us": 30260.1
+  }
+}

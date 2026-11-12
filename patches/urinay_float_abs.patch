@@ -1,0 +1,67 @@
+--- a/src/structures/Node.cpp
++++ b/src/structures/Node.cpp
+@@ -72,7 +72,7 @@
+ }
+ 
+ double Node::angleWith(const Node &n0, const Node &n1) const {
+-  return abs(Vector(this->point(), n0.point()).angleWith(Vector(this->point(), n1.point())));
++  return std::abs(Vector(this->point(), n0.point()).angleWith(Vector(this->point(), n1.point())));
+ }
+ 
+ std::ostream &operator<<(std::ostream &os, const Node &n) {
+--- a/src/structures/Edge.cpp
++++ b/src/structures/Edge.cpp
+@@ -52,7 +52,7 @@
+ 
+ double Edge::trackWidth(const Vector &dir) const {
+   double incisionAngle = dir.angleWith(this->normal());
+-  return abs(this->len * cos(incisionAngle));
++  return std::abs(this->len * cos(incisionAngle));
+ }
+ 
+ std::ostream &operator<<(std::ostream &os, const Edge &e) {
+--- a/src/structures/Trace.cpp
++++ b/src/structures/Trace.cpp
+@@ -147,7 +147,7 @@
+       // Distance conditions are met
+       Point::distSq(firstPos, e.midPoint()) <= params_.max_dist_loop_closure * params_.max_dist_loop_closure and
+       // Check closure angle with first point
+-      abs(Vector(firstPos, this->second().edge().midPoint()).angleWith(Vector(actPos, e.midPoint()))) <= params_.max_angle_diff_loop_closure;
++      std::abs(Vector(firstPos, this->second().edge().midPoint()).angleWith(Vector(actPos, e.midPoint()))) <= params_.max_angle_diff_loop_closure;
+ }
+ 
+ uint32_t Trace::connectionsSinceLoopClosed() const {
+--- a/src/modules/WayComputer.cpp
++++ b/src/modules/WayComputer.cpp
+@@ -46,18 +46,18 @@
+   Vector nextDir(actPos, nextPos);
+ 
+   // 1. Angle Heuristic:
+-  // This heuristic is given by the sqrt func, the range of abs(angle)/(PI/2)
+-  // is [0,1], because points should not have an abs(angle) > PI/2 (or max_angle_diff).
++  // This heuristic is given by the sqrt func, the range of std::abs(angle)/(PI/2)
++  // is [0,1], because points should not have an std::abs(angle) > PI/2 (or max_angle_diff).
+   // In practise, we can think that the input of sqrt does not exceed 0.5.
+   // Thus the range of angleHeur is in [0,0.7]
+   double angle_rad = nextDir.angleWith(actDir);
+-  double angleHeur = (1 - params.heur_dist_weight) * sqrt(abs(angle_rad) / M_PI_2);    // Range in [0,1], 0->best, 1->worst
++  double angleHeur = (1 - params.heur_dist_weight) * sqrt(std::abs(angle_rad) / M_PI_2);    // Range in [0,1], 0->best, 1->worst
+ 
+   // 2. Distance Heuristic
+   double distHeur = params.heur_dist_weight * Point::dist(actPos, nextPos);  // Dist in [min_dist_between_midpoints, search_radius]
+ 
+   // 3. Track width heuristic
+-  double trackWidthDiff = actTrace ? abs(nextEdge.trackWidth(nextDir) - actTrace->avgTrackWidth()) / actTrace->avgTrackWidth() : 0.0;
++  double trackWidthDiff = actTrace ? std::abs(nextEdge.trackWidth(nextDir) - actTrace->avgTrackWidth()) / actTrace->avgTrackWidth() : 0.0;
+   double trackWidthDiffHeur = params.heur_track_width_diff_weight * trackWidthDiff;
+ 
+   // FINAL HEURISTIC VALUE:
+@@ -113,7 +113,7 @@
+       Point::distSq(actPos, nextPossibleEdge.midPoint()) < params.min_dist_between_midpoints * params.min_dist_between_midpoints or
+ 
+       // 3. Remove any edge whose midpoint create an angle too closed with last one
+-      abs(actDir.angleWith(Vector(actPos, nextPossibleEdge.midPoint()))) > params.max_angle_diff or
++      std::abs(actDir.angleWith(Vector(actPos, nextPossibleEdge.midPoint()))) > params.max_angle_diff or
+ 
+       // 4. Remove any edge whose midpoint and lastPos are in the same side of actEdge (avoid bouncing on a track limit)
+       (actTrace->size() >= 2 and Vector::pointBehind(actEdge->midPoint(), lastPos, actEdge->normal()) == Vector::pointBehind(actEdge->midPoint(), nextPossibleEdge.midPoint(), actEdge->normal())) or

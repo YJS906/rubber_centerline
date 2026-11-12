@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "build_type": "Release",
+  "coordinate_tolerance_m": 1e-09,
+  "bags": [
+    {
+      "bag": "rubber_20261108_222805",
+      "usable_scans": 403,
+      "path_frames": 300,
+      "gate_blocked": 98,
+      "all_paths_detections_masks_and_reasons_match": true
+    },
+    {
+      "bag": "YJS-BAG",
+      "usable_scans": 392,
+      "path_frames": 201,
+      "gate_blocked": 189,
+      "all_paths_detections_masks_and_reasons_match": true
+    }
+  ],
+  "method": "Fresh independent build of exported source; compare replay with validated source commit 51391fa.",
+  "gtest_cases": 29,
+  "launch": {
+    "passed": true,
+    "planner_and_controller_started": true,
+    "zero_test_commands": true,
+    "no_actuator_topics": true,
+    "no_visualization_topics": true,
+    "ros_domain_id": 181
+  }
+}

@@ -1,0 +1,13 @@
+/build_cpp/
+/install_cpp/
+/log_cpp/
+/build/
+/install/
+/log/
+__pycache__/
+*.py[cod]
+*.db3
+*.mcap
+.env
+.env.*
+.vscode/
