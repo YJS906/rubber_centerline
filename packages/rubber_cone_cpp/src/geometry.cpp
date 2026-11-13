@@ -1,26 +1,26 @@
 #include "core.hpp"
 namespace rubber {
-Path detect(const Scan &s, const YAML::Node &c) {
+Path detect(const Scan &s, const DetectorConfig &c) {
   return detect(s, c, nullptr);
 }
-Path detect(const Scan &s, const YAML::Node &c, std::vector<Path> *clusters) {
+Path detect(const Scan &s, const DetectorConfig &c, std::vector<Path> *clusters) {
   if (clusters)
     clusters->clear();
   Path p(s.ranges.size(), V::Zero());
   std::vector<std::vector<size_t>> groups;
   std::vector<size_t> group;
   auto close = [&](size_t i, size_t j, size_t gap) {
-    return gap <= c["max_missing_rays"].as<size_t>() + 1 &&
+    return gap <= c.max_missing_rays + 1 &&
            (p[i] - p[j]).norm() <=
-               std::min(number(c, "cluster_max_gap"),
-                        number(c, "cluster_base") + number(c, "cluster_angle_scale") *
+               std::min(c.cluster_max_gap,
+                        c.cluster_base + c.cluster_angle_scale *
                                                         std::min(s.ranges[i], s.ranges[j]) *
                                                         std::abs(s.angle_increment) * gap);
   };
   for (size_t i = 0; i < s.ranges.size(); ++i) {
     double r = s.ranges[i];
-    if (!std::isfinite(r) || r < std::max(s.range_min, number(c, "min_range")) ||
-        r > std::min(s.range_max, number(c, "max_range")))
+    if (!std::isfinite(r) || r < std::max(s.range_min, c.min_range) ||
+        r > std::min(s.range_max, c.max_range))
       continue;
     double a = s.angle_min + i * s.angle_increment;
     p[i] = V(r * std::cos(a), r * std::sin(a));
@@ -49,9 +49,9 @@ Path detect(const Scan &s, const YAML::Node &c, std::vector<Path> *clusters) {
     for (auto i : g)
       center += p[i];
     center /= g.size();
-    if (center.x() < c["roi_x"][0].as<double>() || center.x() > c["roi_x"][1].as<double>() ||
-        center.y() < c["roi_y"][0].as<double>() || center.y() > c["roi_y"][1].as<double>() ||
-        g.size() < c["min_points"].as<size_t>() || g.size() > c["max_points"].as<size_t>())
+    if (center.x() < c.roi_x[0] || center.x() > c.roi_x[1] ||
+        center.y() < c.roi_y[0] || center.y() > c.roi_y[1] ||
+        g.size() < c.min_points || g.size() > c.max_points)
       continue;
     double diameter = 0, rmin = INFINITY, rmax = 0;
     Eigen::Matrix2d covariance = Eigen::Matrix2d::Zero();
@@ -63,14 +63,14 @@ Path detect(const Scan &s, const YAML::Node &c, std::vector<Path> *clusters) {
       for (auto j : g)
         diameter = std::max(diameter, (p[i] - p[j]).norm());
     }
-    if (diameter < number(c, "min_diameter") || diameter > number(c, "max_diameter") ||
-        rmax - rmin > number(c, "max_radial_depth"))
+    if (diameter < c.min_diameter || diameter > c.max_diameter ||
+        rmax - rmin > c.max_radial_depth)
       continue;
     Eigen::SelfAdjointEigenSolver<Eigen::Matrix2d> eigen(covariance / g.size());
     double thickness = std::sqrt(std::max(0., eigen.eigenvalues()[0]));
-    if (diameter > number(c, "line_reject_length") && thickness < number(c, "line_max_thickness"))
+    if (diameter > c.line_reject_length && thickness < c.line_max_thickness)
       continue;
-    out.push_back(center + center / std::max(center.norm(), 1e-9) * number(c, "nominal_radius"));
+    out.push_back(center + center / std::max(center.norm(), 1e-9) * c.nominal_radius);
     if (clusters) {
       Path cluster;
       cluster.reserve(g.size());

@@ -1,0 +1,410 @@
+{
+  "build_type": "Release",
+  "method": "Same preloaded scans, scan-stamped poses, reset markers and config; one warmup and three measured replays; timing excludes parsing, serialization, startup and ROS transport. Alternating executable order across bags.",
+  "configuration_sha256": "a0104a9b8f1401fbfb42d0b3e976753217dae2d6ef77438773a662217b71022c",
+  "configuration_unchanged": true,
+  "fields_compared": [
+    "path",
+    "left",
+    "right",
+    "left_ids",
+    "right_ids",
+    "gates",
+    "reason",
+    "detections",
+    "arc_count",
+    "arc_evidence (points, passed, reason, center, radius, rmse, span, min_angle, max_angle)"
+  ],
+  "bags": [
+    {
+      "bag": "YJS-BAG",
+      "frames": 392,
+      "exactly_equal_frames": 392,
+      "differences": [],
+      "baseline": {
+        "frames": 392,
+        "repeats": 3,
+        "mean_us": 845.4106607142851,
+        "median_us": 623.47,
+        "p95_us": 1777.436,
+        "max_us": 2643.418
+      },
+      "optimized": {
+        "frames": 392,
+        "repeats": 3,
+        "mean_us": 352.41262585033974,
+        "median_us": 105.776,
+        "p95_us": 1140.212,
+        "max_us": 1936.793
+      },
+      "mean_speedup": 2.398922736307718,
+      "path_frames": 201,
+      "allowed_frames": 203
+    },
+    {
+      "bag": "cone_drive_20261106_220844",
+      "frames": 372,
+      "exactly_equal_frames": 372,
+      "differences": [],
+      "baseline": {
+        "frames": 372,
+        "repeats": 3,
+        "mean_us": 779.7453655913964,
+        "median_us": 720.23,
+        "p95_us": 1369.939,
+        "max_us": 1883.625
+      },
+      "optimized": {
+        "frames": 372,
+        "repeats": 3,
+        "mean_us": 233.15943100358422,
+        "median_us": 155.8,
+        "p95_us": 651.292,
+        "max_us": 1170.567
+      },
+      "mean_speedup": 3.344258313871978,
+      "path_frames": 243,
+      "allowed_frames": 271
+    },
+    {
+      "bag": "cones_20261103_220649",
+      "frames": 623,
+      "exactly_equal_frames": 623,
+      "differences": [],
+      "baseline": {
+        "frames": 623,
+        "repeats": 3,
+        "mean_us": 521.7065034777963,
+        "median_us": 579.648,
+        "p95_us": 683.802,
+        "max_us": 869.237
+      },
+      "optimized": {
+        "frames": 623,
+        "repeats": 3,
+        "mean_us": 95.69455163188871,
+        "median_us": 120.624,
+        "p95_us": 182.69,
+        "max_us": 214.9
+      },
+      "mean_speedup": 5.451788995100383,
+      "path_frames": 159,
+      "allowed_frames": 384
+    },
+    {
+      "bag": "cones_20261103_234829",
+      "frames": 625,
+      "exactly_equal_frames": 625,
+      "differences": [],
+      "baseline": {
+        "frames": 625,
+        "repeats": 3,
+        "mean_us": 593.0132037333319,
+        "median_us": 616.257,
+        "p95_us": 829.553,
+        "max_us": 1126.927
+      },
+      "optimized": {
+        "frames": 625,
+        "repeats": 3,
+        "mean_us": 123.51977439999997,
+        "median_us": 127.727,
+        "p95_us": 272.277,
+        "max_us": 624.882
+      },
+      "mean_speedup": 4.800957633009829,
+      "path_frames": 317,
+      "allowed_frames": 374
+    },
+    {
+      "bag": "rosbag2_2026_11_05-01_25_02",
+      "frames": 376,
+      "exactly_equal_frames": 376,
+      "differences": [],
+      "baseline": {
+        "frames": 376,
+        "repeats": 3,
+        "mean_us": 1348.2143492907796,
+        "median_us": 1155.129,
+        "p95_us": 2697.249,
+        "max_us": 3479.063
+      },
+      "optimized": {
+        "frames": 376,
+        "repeats": 3,
+        "mean_us": 767.116080673759,
+        "median_us": 530.156,
+        "p95_us": 2002.115,
+        "max_us": 2668.544
+      },
+      "mean_speedup": 1.7575102168457233,
+      "path_frames": 304,
+      "allowed_frames": 308
+    },
+    {
+      "bag": "rubber_20261108_001740",
+      "frames": 381,
+      "exactly_equal_frames": 381,
+      "differences": [],
+      "baseline": {
+        "frames": 381,
+        "repeats": 3,
+        "mean_us": 1585.4317952755894,
+        "median_us": 1641.425,
+        "p95_us": 2575.884,
+        "max_us": 2958.566
+      },
+      "optimized": {
+        "frames": 381,
+        "repeats": 3,
+        "mean_us": 970.4825931758533,
+        "median_us": 982.197,
+        "p95_us": 1888.404,
+        "max_us": 2413.921
+      },
+      "mean_speedup": 1.6336529953487853,
+      "path_frames": 321,
+      "allowed_frames": 324
+    },
+    {
+      "bag": "rubber_20261108_001832",
+      "frames": 343,
+      "exactly_equal_frames": 343,
+      "differences": [],
+      "baseline": {
+        "frames": 343,
+        "repeats": 3,
+        "mean_us": 1583.741837706511,
+        "median_us": 1680.937,
+        "p95_us": 2403.983,
+        "max_us": 2673.485
+      },
+      "optimized": {
+        "frames": 343,
+        "repeats": 3,
+        "mean_us": 920.1465461613205,
+        "median_us": 986.857,
+        "p95_us": 1674.476,
+        "max_us": 1916.626
+      },
+      "mean_speedup": 1.7211843529854955,
+      "path_frames": 321,
+      "allowed_frames": 321
+    },
+    {
+      "bag": "rubber_20261108_222805",
+      "frames": 403,
+      "exactly_equal_frames": 403,
+      "differences": [],
+      "baseline": {
+        "frames": 403,
+        "repeats": 3,
+        "mean_us": 1078.1480041356504,
+        "median_us": 988.429,
+        "p95_us": 2016.623,
+        "max_us": 3395.84
+      },
+      "optimized": {
+        "frames": 403,
+        "repeats": 3,
+        "mean_us": 477.42441521918914,
+        "median_us": 329.804,
+        "p95_us": 1292.946,
+        "max_us": 2613.002
+      },
+      "mean_speedup": 2.2582590453415845,
+      "path_frames": 300,
+      "allowed_frames": 305
+    },
+    {
+      "bag": "rubber_sensor_20261106_033636",
+      "frames": 370,
+      "exactly_equal_frames": 370,
+      "differences": [],
+      "baseline": {
+        "frames": 370,
+        "repeats": 3,
+        "mean_us": 853.785215315315,
+        "median_us": 749.314,
+        "p95_us": 1768.351,
+        "max_us": 2465.618
+      },
+      "optimized": {
+        "frames": 370,
+        "repeats": 3,
+        "mean_us": 317.5743855855857,
+        "median_us": 213.988,
+        "p95_us": 1080.61,
+        "max_us": 1704.101
+      },
+      "mean_speedup": 2.6884574262530427,
+      "path_frames": 260,
+      "allowed_frames": 270
+    },
+    {
+      "bag": "rubber_sensor_20261106_034319",
+      "frames": 324,
+      "exactly_equal_frames": 324,
+      "differences": [],
+      "baseline": {
+        "frames": 324,
+        "repeats": 3,
+        "mean_us": 1069.1422304526754,
+        "median_us": 958.714,
+        "p95_us": 2099.087,
+        "max_us": 2786.375
+      },
+      "optimized": {
+        "frames": 324,
+        "repeats": 3,
+        "mean_us": 555.6173127572023,
+        "median_us": 379.376,
+        "p95_us": 1472.791,
+        "max_us": 2142.467
+      },
+      "mean_speedup": 1.9242421103603677,
+      "path_frames": 241,
+      "allowed_frames": 241
+    }
+  ],
+  "passed": true,
+  "summary": {
+    "frames": 4209,
+    "exactly_equal_frames": 4209,
+    "max_coordinate_difference_m": 0.0,
+    "baseline_mean_us": 966.5289799635697,
+    "optimized_mean_us": 433.69517066603305,
+    "mean_speedup": 2.2285905985055234,
+    "mean_time_reduction_pct": 55.12859110728581
+  },
+  "limits": [
+    "Recorded open-loop scans and poses on desktop CPU; no new physical vehicle drive.",
+    "Timings exclude startup, input parsing, output serialization, TF waits and ROS transport.",
+    "Live scheduling can select different pending scans when processing speed changes; offline parity compares identical input histories."
+  ],
+  "configuration_variants": {
+    "passed": true,
+    "comparisons": [
+      {
+        "variant": "disabled_arc_gate",
+        "frames": 343,
+        "all_fields_exactly_equal": true
+      },
+      {
+        "variant": "absent_arc_gate",
+        "frames": 343,
+        "all_fields_exactly_equal": true
+      },
+      {
+        "variant": "absent_overlap_distance",
+        "frames": 343,
+        "all_fields_exactly_equal": true
+      },
+      {
+        "variant": "overlap_grouping_disabled",
+        "frames": 343,
+        "all_fields_exactly_equal": true
+      },
+      {
+        "variant": "recovery_disabled_minimal",
+        "frames": 343,
+        "all_fields_exactly_equal": true
+      },
+      {
+        "variant": "nondefault_settings",
+        "frames": 343,
+        "all_fields_exactly_equal": true
+      },
+      {
+        "variant": "nonzero_heading",
+        "frames": 343,
+        "all_fields_exactly_equal": true
+      }
+    ],
+    "frames": 2401
+  },
+  "ros": {
+    "passed": true,
+    "matched_bag_frames": 403,
+    "max_abs_coordinate_error_m": 0.0,
+    "command_messages": 641,
+    "checks": [
+      "all_bag_paths_match_through_native_ROS_node",
+      "no_visualization_legacy_observation_or_actuator_topics",
+      "paused_clock_wall_timeout_stops_planner_and_controller",
+      "advancing_clock_scan_timeout",
+      "unexpected_frame_stops",
+      "invalid_scan_stops",
+      "missing_tf_stops",
+      "clock_rewind_resets_epoch",
+      "finite_bounded_commands"
+    ],
+    "topics": {
+      "/clock": [
+        "rosgraph_msgs/msg/Clock"
+      ],
+      "/parameter_events": [
+        "rcl_interfaces/msg/ParameterEvent"
+      ],
+      "/rosout": [
+        "rcl_interfaces/msg/Log"
+      ],
+      "/rubber_cone/trajectory": [
+        "rubber_control_msgs/msg/ConeTrajectory"
+      ],
+      "/rubber_control/status": [
+        "diagnostic_msgs/msg/DiagnosticArray"
+      ],
+      "/rubber_control/test/ack_cmd": [
+        "ackermann_msgs/msg/AckermannDrive"
+      ],
+      "/scan": [
+        "sensor_msgs/msg/LaserScan"
+      ],
+      "/tf": [
+        "tf2_msgs/msg/TFMessage"
+      ],
+      "/tf_static": [
+        "tf2_msgs/msg/TFMessage"
+      ]
+    }
+  },
+  "unit_tests": {
+    "gtest_cases": 32,
+    "colcon_summary": "Summary: 37 tests, 0 errors, 0 failures, 0 skipped",
+    "passed": true
+  },
+  "runtime_config_access": {
+    "yaml_access_in_processing_files": {
+      "core.cpp": false,
+      "geometry.cpp": false,
+      "arc_gate.cpp": false,
+      "memory.cpp": false,
+      "selection.cpp": false
+    },
+    "settings_owned_as_const_values": true,
+    "yaml_load_location": "Node constructor; configuration decoding occurs in Core construction"
+  },
+  "source_sha256": {
+    "src/rubber_control/packages/rubber_cone_cpp/src/arc_gate.cpp": "a1035c04de3cdae4a220cb86b0607ca36307731c8628c1ce610e17f8dc906e5b",
+    "src/rubber_control/packages/rubber_cone_cpp/src/config.cpp": "5d8d75ae41e7ad889cb507d3801efbe5899a4d8182a2a27630355c6528dbb513",
+    "src/rubber_control/packages/rubber_cone_cpp/src/config.hpp": "c885234d198a3ca7b3fb16a8982747511d95005782b4879ef988a8c118dc4aaf",
+    "src/rubber_control/packages/rubber_cone_cpp/src/core.cpp": "8db106d2b669582e8cc6c4085bba44cb5b8b2eb6e229dd61ee4e245a99d457ba",
+    "src/rubber_control/packages/rubber_cone_cpp/src/core.hpp": "60f73d710c2d819e09b8b24fd467ad9e9ee9d3a317548e512139f588bd6f8289",
+    "src/rubber_control/packages/rubber_cone_cpp/src/geometry.cpp": "266d480d2a73a4b95a7c9de2fd0f857e9fdcfc293c20a9d48d2013be6dd9945b",
+    "src/rubber_control/packages/rubber_cone_cpp/src/memory.cpp": "6f915e6e93787959cc1e84c007576cea1786e72f5c0ea917782b520aa040af37",
+    "src/rubber_control/packages/rubber_cone_cpp/src/node.cpp": "4c4321c544d3ac54c53f3e011b998309b8ab40f682c51d5b05c90481805b8b0e",
+    "src/rubber_control/packages/rubber_cone_cpp/src/selection.cpp": "2f0310e97c396b0ffdeb7f56b44b58bfd28e6cec666670e1015702183aa3d75e"
+  },
+  "baseline_library_sha256": "96c035a59823ad8e0f362eb0663554b4c6e77c59ab17faf1c5fc8cea85068deb",
+  "baseline_source_sha256": {
+    "arc_gate.cpp": "c1278dc5ba05da5201d7da737ff3f7bb04baed136498457302422f36cac2bac9",
+    "core.cpp": "0a99fcf3d0f2572af27666cffde41c4456e937f4fb43c06c173d38513089fdc8",
+    "core.hpp": "2f04c70bb4330abf97c9d65016574b4fb17d2e69d461a37077f23256dd5f78e8",
+    "geometry.cpp": "f60a8d759aa157acf76af09ff445ed663edf2c7405115250b53b23fe141809ed",
+    "memory.cpp": "041a975379ce9167ba1189dc8360697eb962ef8837079ef8e4590e07ba8c337c",
+    "node.cpp": "7fa7e47b7d3bcc457f6eac473b686c3ff7308560665c2f872ecf792a039b4634",
+    "selection.cpp": "07944dea2af674862fec2b0250a0805e845f26659dab6d890e60a5d8e8fa37d5"
+  },
+  "repository_head": "fa47223e615628ebc42e0f907561a9ef45b9780a"
+}

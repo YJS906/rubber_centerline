@@ -10,9 +10,10 @@
 #include <numeric>
 #include <optional>
 #include <set>
+#include <stdexcept>
 #include <string>
 #include <vector>
-#include <yaml-cpp/yaml.h>
+#include "config.hpp"
 namespace rubber {
 using V = Eigen::Vector2d;
 using Pose = Eigen::Vector3d;
@@ -27,7 +28,6 @@ struct Result {
   std::vector<std::array<uint32_t, 2>> gates;
   std::string reason;
 };
-inline double number(const YAML::Node &n, const char *k) { return n[k].as<double>(); }
 inline double angle(double a) { return std::atan2(std::sin(a), std::cos(a)); }
 inline V transform(const V &p, const Pose &pose) {
   return Eigen::Rotation2Dd(pose.z()) * p + pose.head<2>();
@@ -35,8 +35,8 @@ inline V transform(const V &p, const Pose &pose) {
 inline V inverse(const V &p, const Pose &pose) {
   return Eigen::Rotation2Dd(-pose.z()) * (p - pose.head<2>());
 }
-Path detect(const Scan &, const YAML::Node &);
-Path detect(const Scan &, const YAML::Node &, std::vector<Path> *clusters);
+Path detect(const Scan &, const DetectorConfig &);
+Path detect(const Scan &, const DetectorConfig &, std::vector<Path> *clusters);
 struct ArcEvidence {
   size_t points = 0;
   bool passed = false;
@@ -44,8 +44,7 @@ struct ArcEvidence {
   V center = V::Zero();
   double radius = 0, rmse = 0, span = 0, min_angle = 0, max_angle = 0;
 };
-void validate_arc_gate(const YAML::Node &);
-ArcEvidence check_arc(const Path &, const YAML::Node &);
+ArcEvidence check_arc(const Path &, const ArcGateConfig &);
 Path resample(const Path &, double step = .08);
 Path clip(const Path &, double);
 double length(const Path &);
@@ -66,14 +65,14 @@ struct Track {
 };
 class SideMemory {
 public:
-  explicit SideMemory(YAML::Node cfg) : cfg_(cfg) {}
+  explicit SideMemory(const TemporalConfig &cfg) : cfg_(cfg) {}
   void reset();
   std::map<uint32_t, double> observe(const Path &, int64_t, const Pose &);
   void commit(const Result &);
   std::string status;
 
 private:
-  YAML::Node cfg_;
+  const TemporalConfig cfg_;
   std::vector<std::shared_ptr<Track>> tracks_;
   std::map<uint32_t, std::shared_ptr<Track>> current_;
   uint64_t next_ = 0;
@@ -89,7 +88,7 @@ struct Anchor {
 // omitted.
 class Selection {
 public:
-  explicit Selection(YAML::Node cfg) : cfg_(cfg) {}
+  explicit Selection(const PlannerConfig &cfg) : cfg_(cfg) {}
   void reset();
   Path prepare(int64_t, const Pose &, const Scan &, const std::string &);
   void finish(const Result &, const Path &, const std::map<uint32_t, double> &, double heading);
@@ -97,7 +96,7 @@ public:
 private:
   Path recover(const Path &, const std::map<uint32_t, double> &, std::string &source);
   double radius() const;
-  YAML::Node cfg_;
+  const PlannerConfig cfg_;
   std::optional<Anchor> selection_, anchor_;
   Path reference_, pending_;
   std::optional<Pose> pending_pose_, pose_;
@@ -118,9 +117,12 @@ private:
 class Core {
 public:
   explicit Core(const YAML::Node &cfg, double heading = 0)
-      : cfg_(cfg), heading_(heading), memory_(cfg["urinay"]["temporal"]),
-        selection_(cfg["urinay"]) {
-    validate();
+      : Core(load_config(cfg), heading) {}
+  explicit Core(const Config &cfg, double heading = 0)
+      : cfg_(cfg), heading_(heading), memory_(cfg_.urinay.temporal),
+        selection_(cfg_.urinay) {
+    if (!std::isfinite(heading_))
+      throw std::invalid_argument("Invalid heading_rad");
   }
   void reset() {
     memory_.reset();
@@ -135,9 +137,8 @@ public:
   size_t arc_cone_count() const { return arc_count_; }
 
 private:
-  void validate();
   Result plan(const Path &, const std::map<uint32_t, double> &, const Path &);
-  YAML::Node cfg_;
+  const Config cfg_;
   double heading_;
   SideMemory memory_;
   Selection selection_;

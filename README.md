@@ -1,4 +1,4 @@
-# autorace_rubber_centerline — feat/flag_c++_rubber
+# autorace_rubber_centerline — perf/rubber_c++
 
 LIMO Pro의 2D LiDAR 스캔에서 콘 후보를 검출하고, **원호 기반 경로 생성 게이트 → Delaunay 삼각분할 → 경계 제약이 있는 빔 탐색**으로 라바콘 중앙 경로를 생성하는 ROS 2 C++ 패키지입니다.
 
@@ -32,6 +32,8 @@ flowchart TD
 ```
 
 처리 단위는 하나의 **처리된 스캔**입니다. 기본 플래너는 최대 20Hz로 스캔을 수용하고, 대기 슬롯에는 최신 스캔만 유지합니다. 계산 중 새 입력이 들어오면 아직 처리하지 않은 이전 대기 입력을 교체합니다.
+
+설정은 노드 생성 시 YAML 파일을 읽고 검증한 뒤 숫자형 구조체로 변환합니다. 검출·원호 검사·추적·경로 계산은 읽기 전용 설정값을 사용하며, 스캔 처리와 이력 초기화 중에는 YAML 조회나 자료형 변환을 수행하지 않습니다. 설정 파일 변경은 노드를 재시작할 때 반영됩니다. 구현: [설정 구조체](packages/rubber_cone_cpp/src/config.hpp), [시작 시 변환](packages/rubber_cone_cpp/src/config.cpp).
 
 구현: [planner core](packages/rubber_cone_cpp/src/core.cpp), [ROS planner node](packages/rubber_cone_cpp/src/node.cpp).
 
@@ -323,11 +325,16 @@ ros2 bag play /path/to/bag --clock --topics /scan /tf /tf_static
 | 검증 | 결과 |
 |---|---|
 | 독립 저장소 Release 빌드 | 현재 배포 구성의 빌드 성공 |
-| 원호 게이트 C++ 단위 검사 | 최소 점 수, 즉시 차단·재허용, 기존 후보 유지, 설정 검사 4항목 통과 |
-| 독립 bag 재현 | 2개 bag, 795개 유효 스캔에서 원본의 검출·원호 판정·경로·사유 일치 |
+| 원호 게이트·시작 설정 C++ 단위 검사 | 게이트 동작, YAML 수명 독립성, 선택 설정 및 초기화 오류 검사 7항목 통과 |
+| 독립 bag 재현 | 10개 bag, 4,209개 유효 스캔에서 원본의 검출·원호 판정·경로·사유 정확히 일치 |
 | 독립 ROS 시작 | 플래너 시작 및 기본 구성의 시각화 토픽 미발행 확인 |
 | 원본 게이트 검증 | 10개 bag, 4,209개 유효 스캔 |
 | 원본 ROS 경로 재현 | 대상 bag 403스캔, 오프라인 결과와 좌표 오차 0 |
+| YAML 시작 설정 캐시 회귀 | 10개 bag, 4,209스캔의 검출·원호 증거·경계·경로·사유가 변경 전과 정확히 일치 |
+| 선택 설정·다른 설정값 회귀 | 게이트 생략/비활성화, 연결 거리 기본값, 복구 비활성화 등 7개 구성의 2,401스캔 일치 |
+| 설정 캐시 ROS 재현 | 403스캔의 경로·상태·사유 일치, TF 누락·시간 역행·입력 만료 검사 통과 |
+
+시작 설정 캐시의 [변경 전후 검증 결과](docs/validation/yaml_startup_cache.json)는 설정값을 변경하지 않고 동일 입력을 재생한 결과입니다. 같은 데스크톱의 Release 빌드에서 측정한 평균 계산 시간은 0.967ms에서 0.434ms로 약 55% 감소했습니다. 시작 설정 처리, 입력 파일 해석, 출력 직렬화, ROS 통신 및 TF 대기는 측정에서 제외했습니다.
 
 | Bag | 유효 스캔 | 기존 C++ 경로 | 원호 통과 후보만으로 경로 계산한 이전 실험 | 현재 게이트 + 기존 후보 전체 경로 |
 |---|---:|---:|---:|---:|
@@ -345,7 +352,7 @@ ros2 bag play /path/to/bag --clock --topics /scan /tf /tf_static
 - 빔 탐색의 폭과 깊이는 제한되지만 전체 검출 후보 수에는 45개 제한이 없습니다. 삼각분할을 포함한 전체 처리의 최악 실행시간을 보장하는 구조는 아닙니다.
 - 기록 입력을 이용한 재현 검증이며 실차 폐루프 경로 추종 검증은 수행하지 않았습니다.
 
-검증 자료: [독립 구성 보고서](docs/validation/standalone_export.json), [독립 ROS 시작](docs/validation/standalone_launch.json), [원본 전체 보고서](docs/validation/original_gate_report.json).
+검증 자료: [현재 설정 캐시 독립 배포 검증](docs/validation/yaml_startup_cache_export.json), [원본 설정 캐시 검증](docs/validation/yaml_startup_cache.json), [이전 독립 구성 보고서](docs/validation/standalone_export.json), [독립 ROS 시작](docs/validation/standalone_launch.json), [원본 게이트 보고서](docs/validation/original_gate_report.json).
 
 ## 11. 소스 구성과 출처
 
@@ -360,7 +367,7 @@ ros2 bag play /path/to/bag --clock --topics /scan /tf /tf_static
 | `docs/validation/` | 공개한 검증 범위와 결과 |
 
 기반 커밋은 협업 저장소 `DCAM1/autorace_2026`의 `jinseung` 브랜치
-[`51391fa`](https://github.com/DCAM1/autorace_2026/commit/51391faef70a69169f3cd947231c70c0681311aa)입니다.
+[`65b2ff3`](https://github.com/DCAM1/autorace_2026/commit/65b2ff3d8e4b29259cba6d459e14108ad21a7313)입니다.
 Urinay는 `origovi/urinay`의 `a8fe5c004d9583755b58112c05fda70147853dc0`에 로컬 패치를 적용했습니다.
 원본 경로·파일 해시와 의존 소스 출처는 [SOURCE.json](SOURCE.json)에 기록했습니다.
 

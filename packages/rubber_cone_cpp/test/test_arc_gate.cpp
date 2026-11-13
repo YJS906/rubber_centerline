@@ -25,7 +25,7 @@ rubber::Scan scan_with_thinned_cones(int thin_count) {
 }
 YAML::Node config(){return YAML::LoadFile(RUBBER_CONFIG);}
 TEST(ArcGate, RequiresFivePointsForShapeEvidence) {
-  auto c=config()["detector"]["arc_gate"];rubber::Path p;
+  auto c=rubber::load_arc_gate_config(config()["detector"]["arc_gate"]);rubber::Path p;
   for(int i=0;i<5;++i) {
     double a=M_PI-.8+1.6*i/4.;p.push_back(rubber::V(1,0)+.04*rubber::V(std::cos(a),std::sin(a)));
   }
@@ -66,5 +66,59 @@ TEST(ArcGate, RejectsInvalidConfiguration) {
   EXPECT_THROW({rubber::Core core(c);},std::invalid_argument);
   c=config();c["detector"]["arc_gate"]["max_iterations"]=13;
   EXPECT_THROW({rubber::Core core(c);},std::invalid_argument);
+}
+TEST(StartupConfig, ProcessingAndResetAreIndependentOfSourceYaml) {
+  const auto scan = scan_with_thinned_cones(1);
+  rubber::Core expected(config());
+  const auto reference = expected.process(scan, 1000000000, rubber::Pose::Zero());
+  ASSERT_GE(reference.path.size(), 2u);
+  std::unique_ptr<rubber::Core> snapshot;
+  {
+    auto yaml = config();
+    snapshot = std::make_unique<rubber::Core>(yaml);
+    // Source nodes can change and then die without affecting the startup snapshot.
+    yaml["detector"]["max_range"] = .2;
+    yaml["urinay"]["trajectory"] = YAML::Node();
+  }
+  for (int i = 0; i < 2; ++i) {
+    snapshot->reset();
+    const auto actual = snapshot->process(scan, 1000000000, rubber::Pose::Zero());
+    ASSERT_EQ(actual.path.size(), reference.path.size());
+    EXPECT_EQ(actual.reason, reference.reason);
+    EXPECT_EQ(snapshot->detections().size(), 4u);
+    EXPECT_EQ(snapshot->arc_cone_count(), 3u);
+    for (size_t j = 0; j < reference.path.size(); ++j)
+      EXPECT_EQ(actual.path[j], reference.path[j]);
+  }
+  // A newly constructed core must still honor a different YAML setting.
+  auto changed = config();
+  changed["detector"]["max_range"] = .2;
+  rubber::Core reloaded(changed);
+  const auto result = reloaded.process(scan, 1000000000, rubber::Pose::Zero());
+  EXPECT_TRUE(reloaded.detections().empty());
+  EXPECT_TRUE(result.path.empty());
+  EXPECT_EQ(result.reason, "arc_gate_insufficient_cones");
+}
+TEST(StartupConfig, MissingAndDisabledArcGateNeedNoShapeSettings) {
+  auto missing = config();
+  missing["detector"].remove("arc_gate");
+  auto disabled = config();
+  disabled["detector"]["arc_gate"] = YAML::Load("{enabled: false}");
+  rubber::Core without_gate(missing), disabled_gate(disabled);
+  const auto scan = scan_with_thinned_cones(2);
+  const auto a = without_gate.process(scan, 1000000000, rubber::Pose::Zero());
+  const auto b = disabled_gate.process(scan, 1000000000, rubber::Pose::Zero());
+  ASSERT_GE(a.path.size(), 2u);
+  ASSERT_EQ(a.path.size(), b.path.size());
+  EXPECT_EQ(a.reason, b.reason);
+  EXPECT_TRUE(without_gate.arc_evidence().empty());
+  EXPECT_TRUE(disabled_gate.arc_evidence().empty());
+  for (size_t i = 0; i < a.path.size(); ++i)
+    EXPECT_EQ(a.path[i], b.path[i]);
+}
+TEST(StartupConfig, InvalidScalarFailsBeforeAnyScanIsProcessed) {
+  auto yaml = config();
+  yaml["detector"]["min_range"] = "invalid-distance";
+  EXPECT_THROW({rubber::Core core(yaml);}, YAML::BadConversion);
 }
 } // namespace

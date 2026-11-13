@@ -1,0 +1,67 @@
+{
+  "version": "perf/rubber_c++",
+  "source_commit": "65b2ff3d8e4b29259cba6d459e14108ad21a7313",
+  "build_type": "Release",
+  "passed": true,
+  "source_files_exactly_match": 79,
+  "gtest_cases": 32,
+  "bags": [
+    {
+      "bag": "YJS-BAG",
+      "frames": 392,
+      "all_paths_detections_arc_counts_masks_and_reasons_exactly_equal": true
+    },
+    {
+      "bag": "cone_drive_20261106_220844",
+      "frames": 372,
+      "all_paths_detections_arc_counts_masks_and_reasons_exactly_equal": true
+    },
+    {
+      "bag": "cones_20261103_220649",
+      "frames": 623,
+      "all_paths_detections_arc_counts_masks_and_reasons_exactly_equal": true
+    },
+    {
+      "bag": "cones_20261103_234829",
+      "frames": 625,
+      "all_paths_detections_arc_counts_masks_and_reasons_exactly_equal": true
+    },
+    {
+      "bag": "rosbag2_2026_11_05-01_25_02",
+      "frames": 376,
+      "all_paths_detections_arc_counts_masks_and_reasons_exactly_equal": true
+    },
+    {
+      "bag": "rubber_20261108_001740",
+      "frames": 381,
+      "all_paths_detections_arc_counts_masks_and_reasons_exactly_equal": true
+    },
+    {
+      "bag": "rubber_20261108_001832",
+      "frames": 343,
+      "all_paths_detections_arc_counts_masks_and_reasons_exactly_equal": true
+    },
+    {
+      "bag": "rubber_20261108_222805",
+      "frames": 403,
+      "all_paths_detections_arc_counts_masks_and_reasons_exactly_equal": true
+    },
+    {
+      "bag": "rubber_sensor_20261106_033636",
+      "frames": 370,
+      "all_paths_detections_arc_counts_masks_and_reasons_exactly_equal": true
+    },
+    {
+      "bag": "rubber_sensor_20261106_034319",
+      "frames": 324,
+      "all_paths_detections_arc_counts_masks_and_reasons_exactly_equal": true
+    }
+  ],
+  "total_frames": 4209,
+  "max_coordinate_difference_m": 0.0,
+  "method": "Build the standalone bundle independently; compare its replay with the already verified source output using identical scans, poses and reset markers. All manifest files byte-match the source commit.",
+  "limits": [
+    "Recorded inputs; no new physical vehicle drive.",
+    "The reference processing benchmark is from the source workspace, not a standalone or vehicle benchmark."
+  ]
+}

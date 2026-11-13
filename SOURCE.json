@@ -1,8 +1,8 @@
 {
   "source_repository": "https://github.com/DCAM1/autorace_2026",
   "source_branch": "jinseung",
-  "source_commit": "51391faef70a69169f3cd947231c70c0681311aa",
-  "version": "feat/flag_c++_rubber",
+  "source_commit": "65b2ff3d8e4b29259cba6d459e14108ad21a7313",
+  "version": "perf/rubber_c++",
   "urinay_upstream": "https://github.com/origovi/urinay.git",
   "urinay_commit": "a8fe5c004d9583755b58112c05fda70147853dc0",
   "note": "Native C++ packages and patched dependency source copied without changing their contents. ROS 1 visualization and Python reference runtime are not distributed in this standalone bundle. Build/launch scripts and README are adapted to the repository root.",
@@ -10,7 +10,7 @@
     {
       "source": "src/rubber_control/packages/rubber_cone_cpp/CMakeLists.txt",
       "destination": "packages/rubber_cone_cpp/CMakeLists.txt",
-      "sha256": "90bec800b2abd81b04a70100d27c2d1c5670ca791627a8914add608a67901934"
+      "sha256": "48fc10b6ddf19df6e75287361e03878866882bb7210b8e8a70eb02dcb299af9e"
     },
     {
       "source": "src/rubber_control/packages/rubber_cone_cpp/package.xml",
@@ -20,37 +20,37 @@
     {
       "source": "src/rubber_control/packages/rubber_cone_cpp/src/arc_gate.cpp",
       "destination": "packages/rubber_cone_cpp/src/arc_gate.cpp",
-      "sha256": "c1278dc5ba05da5201d7da737ff3f7bb04baed136498457302422f36cac2bac9"
+      "sha256": "a1035c04de3cdae4a220cb86b0607ca36307731c8628c1ce610e17f8dc906e5b"
     },
     {
       "source": "src/rubber_control/packages/rubber_cone_cpp/src/core.cpp",
       "destination": "packages/rubber_cone_cpp/src/core.cpp",
-      "sha256": "0a99fcf3d0f2572af27666cffde41c4456e937f4fb43c06c173d38513089fdc8"
+      "sha256": "8db106d2b669582e8cc6c4085bba44cb5b8b2eb6e229dd61ee4e245a99d457ba"
     },
     {
       "source": "src/rubber_control/packages/rubber_cone_cpp/src/core.hpp",
       "destination": "packages/rubber_cone_cpp/src/core.hpp",
-      "sha256": "2f04c70bb4330abf97c9d65016574b4fb17d2e69d461a37077f23256dd5f78e8"
+      "sha256": "60f73d710c2d819e09b8b24fd467ad9e9ee9d3a317548e512139f588bd6f8289"
     },
     {
       "source": "src/rubber_control/packages/rubber_cone_cpp/src/geometry.cpp",
       "destination": "packages/rubber_cone_cpp/src/geometry.cpp",
-      "sha256": "f60a8d759aa157acf76af09ff445ed663edf2c7405115250b53b23fe141809ed"
+      "sha256": "266d480d2a73a4b95a7c9de2fd0f857e9fdcfc293c20a9d48d2013be6dd9945b"
     },
     {
       "source": "src/rubber_control/packages/rubber_cone_cpp/src/memory.cpp",
       "destination": "packages/rubber_cone_cpp/src/memory.cpp",
-      "sha256": "041a975379ce9167ba1189dc8360697eb962ef8837079ef8e4590e07ba8c337c"
+      "sha256": "6f915e6e93787959cc1e84c007576cea1786e72f5c0ea917782b520aa040af37"
     },
     {
       "source": "src/rubber_control/packages/rubber_cone_cpp/src/node.cpp",
       "destination": "packages/rubber_cone_cpp/src/node.cpp",
-      "sha256": "7fa7e47b7d3bcc457f6eac473b686c3ff7308560665c2f872ecf792a039b4634"
+      "sha256": "4c4321c544d3ac54c53f3e011b998309b8ab40f682c51d5b05c90481805b8b0e"
     },
     {
       "source": "src/rubber_control/packages/rubber_cone_cpp/src/selection.cpp",
       "destination": "packages/rubber_cone_cpp/src/selection.cpp",
-      "sha256": "07944dea2af674862fec2b0250a0805e845f26659dab6d890e60a5d8e8fa37d5"
+      "sha256": "2f0310e97c396b0ffdeb7f56b44b58bfd28e6cec666670e1015702183aa3d75e"
     },
     {
       "source": "src/rubber_control/packages/rubber_cone_cpp/test/core_replay.cpp",
@@ -60,7 +60,7 @@
     {
       "source": "src/rubber_control/packages/rubber_cone_cpp/test/test_arc_gate.cpp",
       "destination": "packages/rubber_cone_cpp/test/test_arc_gate.cpp",
-      "sha256": "007bbf24234f85b4901d4b749d665b7a8cf22ee4b44c9c7d6bc1e73b624ce374"
+      "sha256": "fbfdd2440f6613c67f3c952d85df835612c8ec106ff1454e69fd92873c0c40c5"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/CMakeLists.txt",
@@ -386,6 +386,21 @@
       "source": "docs/results/cpp_arc_gate_20261112/report.json",
       "destination": "docs/validation/original_gate_report.json",
       "sha256": "95889a2274ffee313cf87c1a3947a4b5cce7fb1010dcd5c5ddf6395f1027e7b7"
+    },
+    {
+      "source": "docs/results/yaml_startup_cache_20261113/report.json",
+      "destination": "docs/validation/yaml_startup_cache.json",
+      "sha256": "2ed710647084114bb7d88ef2923366924b5cf9d35a6bb784f95beaf115364b77"
+    },
+    {
+      "source": "src/rubber_control/packages/rubber_cone_cpp/src/config.cpp",
+      "destination": "packages/rubber_cone_cpp/src/config.cpp",
+      "sha256": "5d8d75ae41e7ad889cb507d3801efbe5899a4d8182a2a27630355c6528dbb513"
+    },
+    {
+      "source": "src/rubber_control/packages/rubber_cone_cpp/src/config.hpp",
+      "destination": "packages/rubber_cone_cpp/src/config.hpp",
+      "sha256": "c885234d198a3ca7b3fb16a8982747511d95005782b4879ef988a8c118dc4aaf"
     }
   ]
 }

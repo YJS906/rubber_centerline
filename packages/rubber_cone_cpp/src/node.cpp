@@ -40,8 +40,8 @@ public:
     wait_ = option("tf_wait_s", .03);
     pose_age_ = option("max_pose_age_s", .05);
     tilt_ = option("max_roll_pitch_rad", .1);
-    timeout_ = number(cfg["control_bridge"], "scan_timeout_s");
-    wall_timeout_ = number(cfg["control_bridge"], "wall_timeout_s");
+    timeout_ = cfg["control_bridge"]["scan_timeout_s"].as<double>();
+    wall_timeout_ = cfg["control_bridge"]["wall_timeout_s"].as<double>();
     for (double v : {pose_age_, tilt_, timeout_, wall_timeout_})
       if (!std::isfinite(v) || v <= 0)
         throw std::invalid_argument("Invalid timeout/pose limits");

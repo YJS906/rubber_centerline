@@ -14,10 +14,10 @@ if(NOT EXISTS "${UPSTREAM}/include/structures/Trace.hpp")
   message(FATAL_ERROR "Restore pinned Urinay with scripts/build_cpp.sh")
 endif()
 file(GLOB STRUCTURES "${UPSTREAM}/src/structures/*.cpp")
-add_library(rubber_native_core src/core.cpp src/geometry.cpp src/arc_gate.cpp src/memory.cpp src/selection.cpp
+add_library(rubber_native_core src/config.cpp src/core.cpp src/geometry.cpp src/arc_gate.cpp src/memory.cpp src/selection.cpp
   ${STRUCTURES} "${UPSTREAM}/src/modules/DelaunayTri.cpp" "${UPSTREAM}/src/modules/WayComputer.cpp"
   "${UPSTREAM}/src/utils/KDTree.cpp" "${UPSTREAM}/src/utils/Failsafe.cpp")
-target_include_directories(rubber_native_core PUBLIC src PRIVATE "${UPSTREAM}/include" "${ADAPTER}/cpp")
+target_include_directories(rubber_native_core PUBLIC src "${UPSTREAM}/include" PRIVATE "${ADAPTER}/cpp")
 target_link_libraries(rubber_native_core PUBLIC Eigen3::Eigen yaml-cpp)
 add_executable(cone_node src/node.cpp)
 target_link_libraries(cone_node rubber_native_core)
