@@ -33,8 +33,8 @@ TEST(ArcGate, RequiresFivePointsForShapeEvidence) {
   p.pop_back();EXPECT_FALSE(rubber::check_arc(p,c).passed);
   p.assign(8,rubber::V(1,0));EXPECT_FALSE(rubber::check_arc(p,c).passed);
 }
-TEST(ArcGate, BlocksImmediatelyAndReopensWithoutTimer) {
-  auto c=config();rubber::Core gated(c);
+TEST(ArcGate, ConfigurableThreeConeGateBlocksImmediatelyAndReopensWithoutTimer) {
+  auto c=config();c["detector"]["arc_gate"]["min_cones"]=3;rubber::Core gated(c);
   auto legacy=YAML::Clone(c);legacy["detector"]["arc_gate"]["enabled"]=false;
   rubber::Core original(legacy);
   auto allowed=scan_with_thinned_cones(1),blocked=scan_with_thinned_cones(2);
@@ -52,6 +52,44 @@ TEST(ArcGate, BlocksImmediatelyAndReopensWithoutTimer) {
   ASSERT_EQ(resumed.path.size(),expected.path.size());
   for(size_t i=0;i<expected.path.size();++i)EXPECT_LT((resumed.path[i]-expected.path[i]).norm(),1e-9);
 }
+TEST(ArcGate, DefaultGateStopsAtZeroAndReopensOnOneArc) {
+  auto c=config();
+  ASSERT_EQ(c["detector"]["arc_gate"]["min_cones"].as<int>(),1);
+  auto allowed=scan_with_thinned_cones(3);
+  // Remove the closer positive-angle cone, which can retain >=5 rays even
+  // after thinning. One full arc and two sparse legacy candidates remain.
+  const double removed_angle=std::atan2(.4,.6);
+  for(size_t i=0;i<allowed.ranges.size();++i)
+    if(std::abs(allowed.angle_min+i*allowed.angle_increment-removed_angle)<.09)
+      allowed.ranges[i]=INFINITY;
+  auto blocked=allowed;
+  std::fill(blocked.ranges.begin(),blocked.ranges.end(),INFINITY);
+  rubber::Core core(c);
+  const auto first=core.process(allowed,1000000000,rubber::Pose::Zero());
+  ASSERT_EQ(core.arc_cone_count(),1u);ASSERT_EQ(core.detections().size(),3u);
+  ASSERT_GE(first.path.size(),2u);
+  const auto stop=core.process(blocked,1050000000,rubber::Pose::Zero());
+  ASSERT_EQ(core.arc_cone_count(),0u);EXPECT_TRUE(stop.path.empty());
+  EXPECT_EQ(stop.reason,"arc_gate_insufficient_cones");
+  const auto resumed=core.process(allowed,1100000000,rubber::Pose::Zero());
+  ASSERT_EQ(core.arc_cone_count(),1u);ASSERT_GE(resumed.path.size(),2u);
+  rubber::Core fresh(c);
+  const auto expected=fresh.process(allowed,1100000000,rubber::Pose::Zero());
+  ASSERT_EQ(resumed.path.size(),expected.path.size());
+  EXPECT_EQ(resumed.reason,expected.reason);
+  for(size_t i=0;i<expected.path.size();++i)EXPECT_EQ(resumed.path[i],expected.path[i]);
+}
+TEST(ArcGate, DefaultOneArcStillRequiresEnoughCandidatesForGeometry) {
+  auto scan=scan_with_thinned_cones(0);
+  const double angle=std::atan2(-.4,.6);
+  for(size_t i=0;i<scan.ranges.size();++i)
+    if(std::abs(scan.angle_min+i*scan.angle_increment-angle)>.08)
+      scan.ranges[i]=INFINITY;
+  rubber::Core core(config());
+  const auto result=core.process(scan,1000000000,rubber::Pose::Zero());
+  ASSERT_EQ(core.arc_cone_count(),1u);ASSERT_EQ(core.detections().size(),1u);
+  EXPECT_TRUE(result.path.empty());EXPECT_EQ(result.reason,"no_cached_path");
+}
 TEST(ArcGate, PlannerUsesLegacyCandidatesIncludingArcRejects) {
   rubber::Core core(config());auto result=core.process(scan_with_thinned_cones(1),1000000000,rubber::Pose::Zero());
   ASSERT_EQ(core.arc_cone_count(),3u);ASSERT_EQ(core.detections().size(),4u);
@@ -65,6 +103,8 @@ TEST(ArcGate, RejectsInvalidConfiguration) {
   auto c=config();c["detector"]["arc_gate"]["min_points"]=4;
   EXPECT_THROW({rubber::Core core(c);},std::invalid_argument);
   c=config();c["detector"]["arc_gate"]["max_iterations"]=13;
+  EXPECT_THROW({rubber::Core core(c);},std::invalid_argument);
+  c=config();c["detector"]["arc_gate"]["min_cones"]=0;
   EXPECT_THROW({rubber::Core core(c);},std::invalid_argument);
 }
 TEST(StartupConfig, ProcessingAndResetAreIndependentOfSourceYaml) {

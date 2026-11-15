@@ -1,8 +1,8 @@
 {
   "source_repository": "https://github.com/DCAM1/autorace_2026",
   "source_branch": "jinseung",
-  "source_commit": "65b2ff3d8e4b29259cba6d459e14108ad21a7313",
-  "version": "perf/rubber_c++",
+  "source_commit": "4ca8ce69c7f472a4129a9a98b187312943f80564",
+  "version": "feat/rubber_arc_min1_c++",
   "urinay_upstream": "https://github.com/origovi/urinay.git",
   "urinay_commit": "a8fe5c004d9583755b58112c05fda70147853dc0",
   "note": "Native C++ packages and patched dependency source copied without changing their contents. ROS 1 visualization and Python reference runtime are not distributed in this standalone bundle. Build/launch scripts and README are adapted to the repository root.",
@@ -60,7 +60,7 @@
     {
       "source": "src/rubber_control/packages/rubber_cone_cpp/test/test_arc_gate.cpp",
       "destination": "packages/rubber_cone_cpp/test/test_arc_gate.cpp",
-      "sha256": "fbfdd2440f6613c67f3c952d85df835612c8ec106ff1454e69fd92873c0c40c5"
+      "sha256": "ab583ad50364391b2fbbb0e0690f9b4294953998a7d40e1284719d9dff16bd32"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/CMakeLists.txt",
@@ -215,7 +215,7 @@
     {
       "source": "src/rubber_control/packages/rubber_cone/config/good_rubber.yaml",
       "destination": "packages/rubber_cone/config/good_rubber.yaml",
-      "sha256": "a0104a9b8f1401fbfb42d0b3e976753217dae2d6ef77438773a662217b71022c"
+      "sha256": "fc47737914a58e55c0710a6a8158faa6640d1a83093e10052fb4234357a78381"
     },
     {
       "source": "src/rubber_control/vendor/urinay/include/utils/KDTree.hpp",
@@ -401,6 +401,11 @@
       "source": "src/rubber_control/packages/rubber_cone_cpp/src/config.hpp",
       "destination": "packages/rubber_cone_cpp/src/config.hpp",
       "sha256": "c885234d198a3ca7b3fb16a8982747511d95005782b4879ef988a8c118dc4aaf"
+    },
+    {
+      "source": "docs/results/arc_gate_min1_20261115/report.json",
+      "destination": "docs/validation/arc_gate_min1.json",
+      "sha256": "b50a77d575431f205f389f617d3b95c704f94ad9db50043090afe21c644a2161"
     }
   ]
 }

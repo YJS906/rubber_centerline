@@ -1,0 +1,93 @@
+{
+  "version": "feat/rubber_arc_min1_c++",
+  "source_commit": "4ca8ce69c7f472a4129a9a98b187312943f80564",
+  "build_type": "Release",
+  "passed": true,
+  "source_files_exactly_match": 80,
+  "gtest_cases": 34,
+  "total_frames": 4209,
+  "path_frames": 2841,
+  "compared_fields": [
+    "path",
+    "detections",
+    "arc_cone_count",
+    "arc_pass_mask",
+    "reason"
+  ],
+  "all_compared_fields_exactly_equal": true,
+  "max_coordinate_difference_m": 0.0,
+  "bags": [
+    {
+      "bag": "YJS-BAG",
+      "frames": 392,
+      "path_frames": 234
+    },
+    {
+      "bag": "cone_drive_20261106_220844",
+      "frames": 372,
+      "path_frames": 249
+    },
+    {
+      "bag": "cones_20261103_220649",
+      "frames": 623,
+      "path_frames": 172
+    },
+    {
+      "bag": "cones_20261103_234829",
+      "frames": 625,
+      "path_frames": 389
+    },
+    {
+      "bag": "rosbag2_2026_11_05-01_25_02",
+      "frames": 376,
+      "path_frames": 307
+    },
+    {
+      "bag": "rubber_20261108_001740",
+      "frames": 381,
+      "path_frames": 322
+    },
+    {
+      "bag": "rubber_20261108_001832",
+      "frames": 343,
+      "path_frames": 322
+    },
+    {
+      "bag": "rubber_20261108_222805",
+      "frames": 403,
+      "path_frames": 321
+    },
+    {
+      "bag": "rubber_sensor_20261106_033636",
+      "frames": 370,
+      "path_frames": 262
+    },
+    {
+      "bag": "rubber_sensor_20261106_034319",
+      "frames": 324,
+      "path_frames": 263
+    }
+  ],
+  "method": "Build the standalone bundle independently and replay all ten recorded input sequences, resetting history between bags. Compare the packaged replay output with the reviewed and installed collaboration version. All manifest files byte-match its source commit.",
+  "limits": [
+    "Recorded inputs; no new physical vehicle closed-loop drive.",
+    "Core replay does not serialize boundary arrays; the source files implementing those outputs byte-match the source commit."
+  ],
+  "ros": {
+    "passed": true,
+    "matched_bag_frames": 403,
+    "max_abs_coordinate_error_m": 0.0,
+    "command_messages": 570,
+    "checks": [
+      "all_bag_paths_match_through_native_ROS_node",
+      "no_visualization_legacy_observation_or_actuator_topics",
+      "paused_clock_wall_timeout_stops_planner_and_controller",
+      "advancing_clock_scan_timeout",
+      "unexpected_frame_stops",
+      "invalid_scan_stops",
+      "missing_tf_stops",
+      "clock_rewind_resets_epoch",
+      "finite_bounded_commands"
+    ]
+  }
+}

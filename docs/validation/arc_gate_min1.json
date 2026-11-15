@@ -1,0 +1,409 @@
+{
+  "version": "feat/rubber_arc_min1_c++",
+  "source_revision_before_change": "65b2ff3d8e4b29259cba6d459e14108ad21a7313",
+  "build": {
+    "type": "Release",
+    "packages": [
+      "rubber_control_msgs",
+      "rubber_cone_cpp",
+      "rubber_control"
+    ],
+    "all_built_and_installed": true
+  },
+  "configuration_change": {
+    "detector.arc_gate.min_cones": {
+      "baseline": 3,
+      "candidate": 1
+    }
+  },
+  "configuration_sha256": {
+    "before": "a0104a9b8f1401fbfb42d0b3e976753217dae2d6ef77438773a662217b71022c",
+    "after": "fc47737914a58e55c0710a6a8158faa6640d1a83093e10052fb4234357a78381"
+  },
+  "only_configuration_change_is_min_cones": true,
+  "default_gate": {
+    "start_or_resume_arc_pass_count_minimum": 1,
+    "stop_arc_pass_count": 0,
+    "blocked_scan_clears_history": true,
+    "no_activation_timer": true,
+    "uses_all_legacy_candidates_for_path": true
+  },
+  "unchanged": {
+    "min_range_m": 0.16,
+    "arc_min_points": 5,
+    "startup_decoded_yaml_settings": true,
+    "requires_enough_legacy_candidates_and_valid_geometry": true
+  },
+  "comparison_method": "Same scans, observation-time poses, reset markers and planner implementation; only min_cones changes. One warmup and three measured repeats per variant, alternating variant order across bags. Compare all output fields, including exact path coordinates. Baseline must match the stored current-commit reference exactly.",
+  "comparison_summary": {
+    "frames": 4209,
+    "baseline_gate_allowed": 3001,
+    "candidate_gate_allowed": 3631,
+    "baseline_paths": 2667,
+    "candidate_paths": 2841,
+    "gained_paths": 174,
+    "lost_paths": 0,
+    "both_paths": 2667,
+    "both_paths_exactly_equal": 2580,
+    "both_paths_different": 87,
+    "path_equal_including_empty": 3948,
+    "all_fields_exactly_equal": 3492,
+    "baseline_gate_stops": 1208,
+    "candidate_gate_stops": 578
+  },
+  "comparison_by_arc_count": {
+    "0": {
+      "frames": 578,
+      "baseline_paths": 0,
+      "candidate_paths": 0,
+      "gained_paths": 0,
+      "lost_paths": 0,
+      "path_equal": 578
+    },
+    "1": {
+      "frames": 352,
+      "baseline_paths": 0,
+      "candidate_paths": 57,
+      "gained_paths": 57,
+      "lost_paths": 0,
+      "path_equal": 295
+    },
+    "2": {
+      "frames": 278,
+      "baseline_paths": 0,
+      "candidate_paths": 117,
+      "gained_paths": 117,
+      "lost_paths": 0,
+      "path_equal": 161
+    },
+    "3_or_more": {
+      "frames": 3001,
+      "baseline_paths": 2667,
+      "candidate_paths": 2667,
+      "gained_paths": 0,
+      "lost_paths": 0,
+      "path_equal": 2914
+    }
+  },
+  "comparison_bags": [
+    {
+      "bag": "YJS-BAG",
+      "input_sha256": "46a707fcc9299b436d9d52ed2eb4947a6122e0e35921ae25687df3e227a8f42e",
+      "counts": {
+        "frames": 392,
+        "baseline_gate_allowed": 203,
+        "candidate_gate_allowed": 292,
+        "baseline_paths": 201,
+        "candidate_paths": 234,
+        "gained_paths": 33,
+        "lost_paths": 0,
+        "both_paths": 201,
+        "both_paths_exactly_equal": 177,
+        "both_paths_different": 24,
+        "path_equal_including_empty": 335,
+        "all_fields_exactly_equal": 279,
+        "baseline_gate_stops": 189,
+        "candidate_gate_stops": 100
+      }
+    },
+    {
+      "bag": "cone_drive_20261106_220844",
+      "input_sha256": "c58ff7a316762240e05c05cc0a52e6e2b9d2302461dcf273a23505c9552d2856",
+      "counts": {
+        "frames": 372,
+        "baseline_gate_allowed": 271,
+        "candidate_gate_allowed": 318,
+        "baseline_paths": 243,
+        "candidate_paths": 249,
+        "gained_paths": 6,
+        "lost_paths": 0,
+        "both_paths": 243,
+        "both_paths_exactly_equal": 220,
+        "both_paths_different": 23,
+        "path_equal_including_empty": 343,
+        "all_fields_exactly_equal": 302,
+        "baseline_gate_stops": 101,
+        "candidate_gate_stops": 54
+      }
+    },
+    {
+      "bag": "cones_20261103_220649",
+      "input_sha256": "f01ab39f9250a46e47a9ff880b22fcf0168a44fc32cf5ce0da7879f3e67796f6",
+      "counts": {
+        "frames": 623,
+        "baseline_gate_allowed": 384,
+        "candidate_gate_allowed": 484,
+        "baseline_paths": 159,
+        "candidate_paths": 172,
+        "gained_paths": 13,
+        "lost_paths": 0,
+        "both_paths": 159,
+        "both_paths_exactly_equal": 159,
+        "both_paths_different": 0,
+        "path_equal_including_empty": 610,
+        "all_fields_exactly_equal": 523,
+        "baseline_gate_stops": 239,
+        "candidate_gate_stops": 139
+      }
+    },
+    {
+      "bag": "cones_20261103_234829",
+      "input_sha256": "981aa17311ed1f172de8fe31101b281cbd1363e1cad6c8f065cf8a7cd42d5b94",
+      "counts": {
+        "frames": 625,
+        "baseline_gate_allowed": 374,
+        "candidate_gate_allowed": 515,
+        "baseline_paths": 317,
+        "candidate_paths": 389,
+        "gained_paths": 72,
+        "lost_paths": 0,
+        "both_paths": 317,
+        "both_paths_exactly_equal": 310,
+        "both_paths_different": 7,
+        "path_equal_including_empty": 546,
+        "all_fields_exactly_equal": 477,
+        "baseline_gate_stops": 251,
+        "candidate_gate_stops": 110
+      }
+    },
+    {
+      "bag": "rosbag2_2026_11_05-01_25_02",
+      "input_sha256": "5988ea571cd2f45f7d969b74158e1eab1054dcec471cb053313c8e73902a46fa",
+      "counts": {
+        "frames": 376,
+        "baseline_gate_allowed": 308,
+        "candidate_gate_allowed": 340,
+        "baseline_paths": 304,
+        "candidate_paths": 307,
+        "gained_paths": 3,
+        "lost_paths": 0,
+        "both_paths": 304,
+        "both_paths_exactly_equal": 301,
+        "both_paths_different": 3,
+        "path_equal_including_empty": 370,
+        "all_fields_exactly_equal": 341,
+        "baseline_gate_stops": 68,
+        "candidate_gate_stops": 36
+      }
+    },
+    {
+      "bag": "rubber_20261108_001740",
+      "input_sha256": "9c3e51af423367bb782dbdbed8a3533405d19c93f6871ecf804b632c869b0676",
+      "counts": {
+        "frames": 381,
+        "baseline_gate_allowed": 324,
+        "candidate_gate_allowed": 355,
+        "baseline_paths": 321,
+        "candidate_paths": 322,
+        "gained_paths": 1,
+        "lost_paths": 0,
+        "both_paths": 321,
+        "both_paths_exactly_equal": 321,
+        "both_paths_different": 0,
+        "path_equal_including_empty": 380,
+        "all_fields_exactly_equal": 350,
+        "baseline_gate_stops": 57,
+        "candidate_gate_stops": 26
+      }
+    },
+    {
+      "bag": "rubber_20261108_001832",
+      "input_sha256": "ced99d14ec42130d1affb3c44785a33994e2f1649be922efcdae2d71e5f03e23",
+      "counts": {
+        "frames": 343,
+        "baseline_gate_allowed": 321,
+        "candidate_gate_allowed": 325,
+        "baseline_paths": 321,
+        "candidate_paths": 322,
+        "gained_paths": 1,
+        "lost_paths": 0,
+        "both_paths": 321,
+        "both_paths_exactly_equal": 321,
+        "both_paths_different": 0,
+        "path_equal_including_empty": 342,
+        "all_fields_exactly_equal": 339,
+        "baseline_gate_stops": 22,
+        "candidate_gate_stops": 18
+      }
+    },
+    {
+      "bag": "rubber_20261108_222805",
+      "input_sha256": "a1f01e274f50d91d24106559e147838c265e11f1ad2ab07328c147747d6ad1f8",
+      "counts": {
+        "frames": 403,
+        "baseline_gate_allowed": 305,
+        "candidate_gate_allowed": 381,
+        "baseline_paths": 300,
+        "candidate_paths": 321,
+        "gained_paths": 21,
+        "lost_paths": 0,
+        "both_paths": 300,
+        "both_paths_exactly_equal": 295,
+        "both_paths_different": 5,
+        "path_equal_including_empty": 377,
+        "all_fields_exactly_equal": 322,
+        "baseline_gate_stops": 98,
+        "candidate_gate_stops": 22
+      }
+    },
+    {
+      "bag": "rubber_sensor_20261106_033636",
+      "input_sha256": "19a18ef71ca49504767b2f54e941213a468315df91a59c47677537904c83fc09",
+      "counts": {
+        "frames": 370,
+        "baseline_gate_allowed": 270,
+        "candidate_gate_allowed": 331,
+        "baseline_paths": 260,
+        "candidate_paths": 262,
+        "gained_paths": 2,
+        "lost_paths": 0,
+        "both_paths": 260,
+        "both_paths_exactly_equal": 260,
+        "both_paths_different": 0,
+        "path_equal_including_empty": 368,
+        "all_fields_exactly_equal": 309,
+        "baseline_gate_stops": 100,
+        "candidate_gate_stops": 39
+      }
+    },
+    {
+      "bag": "rubber_sensor_20261106_034319",
+      "input_sha256": "58fbe48b29e941c5b3bbcffc98e5e15282f8813f13baab891a40067998089e7d",
+      "counts": {
+        "frames": 324,
+        "baseline_gate_allowed": 241,
+        "candidate_gate_allowed": 290,
+        "baseline_paths": 241,
+        "candidate_paths": 263,
+        "gained_paths": 22,
+        "lost_paths": 0,
+        "both_paths": 241,
+        "both_paths_exactly_equal": 216,
+        "both_paths_different": 25,
+        "path_equal_including_empty": 277,
+        "all_fields_exactly_equal": 250,
+        "baseline_gate_stops": 83,
+        "candidate_gate_stops": 34
+      }
+    }
+  ],
+  "history_control": {
+    "frames": 87,
+    "method": "Replay the 87 already-allowed frames whose paths changed, resetting all planner history before every frame in both variants.",
+    "all_output_fields_exactly_equal_after_removing_history": true
+  },
+  "installed_default_verification": {
+    "build_type": "Release",
+    "default_min_cones": 1,
+    "source_and_installed_config_match": true,
+    "config_sha256": "fc47737914a58e55c0710a6a8158faa6640d1a83093e10052fb4234357a78381",
+    "bags": [
+      {
+        "bag": "YJS-BAG",
+        "frames": 392,
+        "all_output_fields_exactly_match_reviewed_min1": true,
+        "path_frames": 234
+      },
+      {
+        "bag": "cone_drive_20261106_220844",
+        "frames": 372,
+        "all_output_fields_exactly_match_reviewed_min1": true,
+        "path_frames": 249
+      },
+      {
+        "bag": "cones_20261103_220649",
+        "frames": 623,
+        "all_output_fields_exactly_match_reviewed_min1": true,
+        "path_frames": 172
+      },
+      {
+        "bag": "cones_20261103_234829",
+        "frames": 625,
+        "all_output_fields_exactly_match_reviewed_min1": true,
+        "path_frames": 389
+      },
+      {
+        "bag": "rosbag2_2026_11_05-01_25_02",
+        "frames": 376,
+        "all_output_fields_exactly_match_reviewed_min1": true,
+        "path_frames": 307
+      },
+      {
+        "bag": "rubber_20261108_001740",
+        "frames": 381,
+        "all_output_fields_exactly_match_reviewed_min1": true,
+        "path_frames": 322
+      },
+      {
+        "bag": "rubber_20261108_001832",
+        "frames": 343,
+        "all_output_fields_exactly_match_reviewed_min1": true,
+        "path_frames": 322
+      },
+      {
+        "bag": "rubber_20261108_222805",
+        "frames": 403,
+        "all_output_fields_exactly_match_reviewed_min1": true,
+        "path_frames": 321
+      },
+      {
+        "bag": "rubber_sensor_20261106_033636",
+        "frames": 370,
+        "all_output_fields_exactly_match_reviewed_min1": true,
+        "path_frames": 262
+      },
+      {
+        "bag": "rubber_sensor_20261106_034319",
+        "frames": 324,
+        "all_output_fields_exactly_match_reviewed_min1": true,
+        "path_frames": 263
+      }
+    ],
+    "total_frames": 4209,
+    "path_frames": 2841,
+    "passed": true
+  },
+  "unit_tests": {
+    "cases": 9,
+    "failures": 0,
+    "errors": 0,
+    "passed": true,
+    "new_default_behavior": [
+      "one_arc_allows_planning",
+      "zero_arcs_stops_immediately",
+      "one_arc_reopens_on_first_scan_after_reset",
+      "one_legacy_cone_is_not_enough_to_make_a_path"
+    ],
+    "configurable_three_cone_behavior_preserved": true
+  },
+  "ros_default_launch_verification": {
+    "passed": true,
+    "matched_bag_frames": 403,
+    "max_abs_coordinate_error_m": 0.0,
+    "command_messages": 569,
+    "checks": [
+      "all_bag_paths_match_through_native_ROS_node",
+      "no_visualization_legacy_observation_or_actuator_topics",
+      "paused_clock_wall_timeout_stops_planner_and_controller",
+      "advancing_clock_scan_timeout",
+      "unexpected_frame_stops",
+      "invalid_scan_stops",
+      "missing_tf_stops",
+      "clock_rewind_resets_epoch",
+      "finite_bounded_commands"
+    ]
+  },
+  "source_sha256": {
+    "src/rubber_control/packages/rubber_cone/config/good_rubber.yaml": "fc47737914a58e55c0710a6a8158faa6640d1a83093e10052fb4234357a78381",
+    "src/rubber_control/packages/rubber_cone_cpp/src/core.cpp": "8db106d2b669582e8cc6c4085bba44cb5b8b2eb6e229dd61ee4e245a99d457ba",
+    "src/rubber_control/packages/rubber_cone_cpp/src/node.cpp": "4c4321c544d3ac54c53f3e011b998309b8ab40f682c51d5b05c90481805b8b0e",
+    "src/rubber_control/packages/rubber_cone_cpp/src/config.cpp": "5d8d75ae41e7ad889cb507d3801efbe5899a4d8182a2a27630355c6528dbb513",
+    "src/rubber_control/packages/rubber_cone_cpp/test/test_arc_gate.cpp": "ab583ad50364391b2fbbb0e0690f9b4294953998a7d40e1284719d9dff16bd32"
+  },
+  "limits": [
+    "Recorded scans and poses; no new physical vehicle closed-loop drive.",
+    "Path output counts do not establish object identity, path ground-truth correctness or mission success.",
+    "Comparison timing was diagnostic only; no performance conclusion is drawn."
+  ],
+  "passed": true
+}
