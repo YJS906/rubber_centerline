@@ -4,14 +4,15 @@ LIMO Pro의 2D LiDAR 스캔에서 콘 후보를 검출하고, **원호 기반 �
 
 ## 최신 버전과 브랜치
 
-최신 구현은 [`perf/rubber_c++`](https://github.com/YJS906/autorace_rubber_centerline/tree/perf/rubber_c%2B%2B) 브랜치에 있습니다. 저장소 첫 화면의 기본 브랜치 `main`에는 이전 `feat/flag_c++_rubber` 코드가 있으며, 이 README는 **2026-11-13 최적화 버전 [`e6128e2`](https://github.com/YJS906/autorace_rubber_centerline/commit/e6128e238cf407b3f8f5431e971d3067ff521f62)**를 기준으로 설명합니다. 아래 소스·설정·검증 링크도 해당 커밋을 가리킵니다.
+최신 구현은 [`feat/rubber_arc_min1_c++`](https://github.com/YJS906/autorace_rubber_centerline/tree/feat/rubber_arc_min1_c%2B%2B) 브랜치에 있습니다. 이 README는 **2026-11-15 원호 통과 1개 게이트 버전 [`c10e2d1`](https://github.com/YJS906/autorace_rubber_centerline/commit/c10e2d1006bdc556f8ce831c4864f6c2d13c147a)**를 기준으로 설명하며, 아래 소스·설정·검증 링크도 해당 커밋을 가리킵니다. 기본 브랜치 `main`의 실행 코드는 이전 `feat/flag_c++_rubber` 버전입니다.
 
 | 브랜치 | 구현 버전 | 변경 내용 |
 |---|---|---|
-| `main` | `feat/flag_c++_rubber` | 현재 스캔의 원호 증거로 경로 생성을 허용하는 게이트 |
-| `perf/rubber_c++` | 최신 최적화 버전 | 게이트 동작을 유지하면서 YAML 설정을 시작 시 한 번 해석·검증하고 캐싱 |
+| `main` | 이전 `feat/flag_c++_rubber` | 원호 통과 3개 기준의 초기 게이트 |
+| `perf/rubber_c++` | 이전 설정 캐시 최적화 | 원호 통과 3개 기준, YAML 시작 시 해석·검증·캐싱 |
+| `feat/rubber_arc_min1_c++` | 최신 1개 게이트 | 원호 통과 1개 이상이면 경로 계산 허용, 0개이면 정지·이력 초기화. YAML 시작 설정 캐시 유지 |
 
-최적화는 설정 조회 비용을 줄이며, 동일 입력 4,209스캔의 검출·원호 판정·경계·경로·사유가 변경 전과 정확히 일치했습니다. 최신 버전을 빌드하려면 [빌드 및 플래너 실행](#9-빌드-및-플래너-실행)의 브랜치 선택 절차를 따릅니다.
+같은 10개 bag, 4,209스캔에서 경로 출력은 2,667 → 2,841스캔으로 늘었고 기존 경로 유실은 없었습니다. 최신 버전을 사용하려면 아래 [빌드 및 플래너 실행](#9-빌드-및-플래너-실행)의 브랜치 선택 절차를 따릅니다.
 
 원호 판정은 **현재 스캔에서 경로 생성을 허용할지** 결정합니다. 허용된 스캔의 중앙 경로는 원호 통과 여부와 관계없이 **기존 검출 후보 전체**로 계산합니다. 게이트 진입·해제에는 타이머, 누적 검출 횟수, 활성화 래치를 사용하지 않습니다.
 
@@ -19,7 +20,7 @@ LIMO Pro의 2D LiDAR 스캔에서 콘 후보를 검출하고, **원호 기반 �
 |---|---|
 | 입력 | `sensor_msgs/msg/LaserScan`, 관측 시각의 TF |
 | 기본 검출 | 스캔 인접성 기반 적응형 유클리드 클러스터링 + 크기·깊이·PCA 직선 제거 |
-| 경로 생성 게이트 | 5점 이상 원호 증거를 통과한 후보가 현재 ROI 전체에서 3개 이상 |
+| 경로 생성 게이트 | 5점 이상 원호 증거를 통과한 후보가 현재 ROI 전체에서 1개 이상 |
 | 시간 연속성 | odom 좌표의 최소 비용 할당과 좌우 신뢰도, 짧은 이전 경로 참조 |
 | 중앙 경로 | Bowyer–Watson Delaunay + 변 중점 후보 + KD-tree 근방 조회 + 빔 탐색 |
 | 실행 | 검출·원호 판정·경로 생성은 C++ |
@@ -32,7 +33,7 @@ flowchart TD
     A["LaserScan + observation-time TF"] --> B["Range / ROI / adaptive clustering"]
     B --> C["Legacy cone candidates: 3 to 90 points"]
     C --> D["Arc evidence: minimum 5 points"]
-    D --> G{"Arc-pass count at least 3?"}
+    D --> G{"Arc-pass count at least 1?"}
     G -->|No| S["Empty path + STOP; reset history"]
     G -->|Yes| T["All legacy candidates + temporal side priors"]
     T --> U["Delaunay triangulation"]
@@ -44,9 +45,9 @@ flowchart TD
 
 처리 단위는 하나의 **처리된 스캔**입니다. 기본 플래너는 최대 20Hz로 스캔을 수용하고, 대기 슬롯에는 최신 스캔만 유지합니다. 계산 중 새 입력이 들어오면 아직 처리하지 않은 이전 대기 입력을 교체합니다.
 
-설정은 노드 생성 시 YAML 파일을 읽고 검증한 뒤 숫자형 구조체로 변환합니다. 검출·원호 검사·추적·경로 계산은 읽기 전용 설정값을 사용하며, 스캔 처리와 이력 초기화 중에는 YAML 조회나 자료형 변환을 수행하지 않습니다. 설정 파일 변경은 노드를 재시작할 때 반영됩니다. 구현: [설정 구조체](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_cone_cpp/src/config.hpp), [시작 시 변환](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_cone_cpp/src/config.cpp).
+설정은 노드 생성 시 YAML 파일을 읽고 검증한 뒤 숫자형 구조체로 변환합니다. 검출·원호 검사·추적·경로 계산은 읽기 전용 설정값을 사용하며, 스캔 처리와 이력 초기화 중에는 YAML 조회나 자료형 변환을 수행하지 않습니다. 설정 파일 변경은 노드를 재시작할 때 반영됩니다. 구현: [설정 구조체](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_cone_cpp/src/config.hpp), [시작 시 변환](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_cone_cpp/src/config.cpp).
 
-구현: [planner core](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_cone_cpp/src/core.cpp), [ROS planner node](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_cone_cpp/src/node.cpp).
+구현: [planner core](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_cone_cpp/src/core.cpp), [ROS planner node](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_cone_cpp/src/node.cpp).
 
 ## 2. 좌표계와 입력 계약
 
@@ -66,7 +67,7 @@ $$
 
 플래너의 탐색 진행축은 `heading_rad`로 회전한 로컬 +X입니다. 노드 기본값 `heading_rad=0`은 스캔 좌표의 +X를 사용하며, TF에서 차량의 전방 yaw를 자동으로 대입하지 않습니다. 이 노드 파라미터는 현재 `cpp_rubber.launch.py`의 launch 인자로 노출되어 있지 않습니다. LiDAR 장착 방향, `base_link` 원점, TF는 차량 구성과 함께 확인해야 합니다.
 
-각도 단위는 rad, 길이는 m, 시간은 s입니다. 아래 기본값은 [good_rubber.yaml](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_cone/config/good_rubber.yaml)과 [플래너 노드](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_cone_cpp/src/node.cpp)의 기본값을 기준으로 합니다.
+각도 단위는 rad, 길이는 m, 시간은 s입니다. 아래 기본값은 [good_rubber.yaml](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_cone/config/good_rubber.yaml)과 [플래너 노드](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_cone_cpp/src/node.cpp)의 기본값을 기준으로 합니다.
 
 ## 3. 기존 콘 후보 검출
 
@@ -103,7 +104,7 @@ $$
 
 `nominal_radius=0.04`는 이 위치 보정에 쓰는 고정값입니다. 원호에서 추정한 중심이나 반지름으로 경로 후보 좌표를 교체하지 않습니다. 검출기는 색상, 반사 강도, 높이 또는 학습된 물체 클래스를 사용하지 않습니다.
 
-구현: [geometry.cpp](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_cone_cpp/src/geometry.cpp).
+구현: [geometry.cpp](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_cone_cpp/src/geometry.cpp).
 
 ## 4. 원호 증거와 매 스캔 허가 게이트
 
@@ -142,20 +143,20 @@ $$
 ```text
 현재 스캔의 기존 검출 후보 전체를 유지한다.
 각 후보에 대해 5점 이상 + 원호 검사를 수행한다.
-통과 개수 < 3:
+통과 개수 < 1:
     좌우 기억과 경로 참조를 초기화한다.
     경로 탐색을 실행하지 않는다.
     빈 경로 / STOP / arc_gate_insufficient_cones를 출력한다.
-통과 개수 >= 3:
+통과 개수 >= 1:
     기존 검출 후보 전체로 기존 C++ 경로 탐색을 수행한다.
     유효한 경로가 만들어진 경우에만 CURRENT를 출력한다.
 ```
 
-3개 조건은 **전체 ROI에서의 합계**입니다. 전방에만 3개인지, 좌우에 각각 충분한 콘이 있는지까지 검사하는 조건은 아닙니다. 3개 이상이어도 공선 배치, 삼각형 제거 또는 경계 제약으로 경로가 생성되지 않을 수 있습니다.
+1개 조건은 **전체 ROI에서의 합계**입니다. 원호 통과 후보가 1개 이상이면 경로 계산을 허용하고, 0개이면 차단합니다. 전방 위치나 좌우별 개수를 별도로 요구하지 않습니다. 경로 계산에는 기본 검출 후보가 최소 3개 필요하며, 공선 배치, 삼각형 제거 또는 경계 제약으로 경로가 생성되지 않을 수 있습니다.
 
 매 스캔에서 바로 허용·차단하므로 5초 대기나 재진입 지연이 없습니다. 게이트가 닫히면 이력이 초기화되므로, 다시 열렸을 때의 경로는 중단 없이 실행한 기존 플래너와 일부 달라질 수 있습니다. `detector.arc_gate.enabled: false`로 게이트만 비활성화할 수 있습니다.
 
-구현: [arc_gate.cpp](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_cone_cpp/src/arc_gate.cpp), [Core::process](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_cone_cpp/src/core.cpp).
+구현: [arc_gate.cpp](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_cone_cpp/src/arc_gate.cpp), [Core::process](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_cone_cpp/src/core.cpp).
 
 ## 5. 좌우 콘의 시간 연속성
 
@@ -172,7 +173,7 @@ $$
 
 이 기억은 현재 스캔의 좌우 분류를 돕습니다. 관측되지 않은 콘을 현재 경로 입력에 추가하지 않으며, 콘 대응에는 Kalman 필터 대신 위치 기반 할당을 사용합니다. 원호 통과 개수에도 이전 스캔의 콘을 누적하지 않습니다.
 
-구현: [memory.cpp](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_cone_cpp/src/memory.cpp).
+구현: [memory.cpp](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_cone_cpp/src/memory.cpp).
 
 ## 6. Delaunay 기반 중앙 경로 생성
 
@@ -229,7 +230,7 @@ $$
 
 일반 탐색에서 전방 중점 수가 2개 미만이면 완화 탐색을 시도합니다. 이때 탐색 반경 1.75m, 각도 상한 90도, 깊이 최대 6을 사용합니다. 일반 탐색의 최소 폭은 약 0.257m, 확장 휴리스틱 상한은 2.625로 완화합니다. **삼각형 필터와 별도 경계 제약은 그대로 유지**됩니다. 기존 정상 경로가 유효하면 완화 경로와 비용을 비교해 정상 경로를 유지할 수 있습니다.
 
-구현: [DelaunayTri.cpp](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/vendor/urinay/src/modules/DelaunayTri.cpp), [WayComputer.cpp](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/vendor/urinay/src/modules/WayComputer.cpp), [boundary_constraints.hpp](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/cone_planner_comparison/cpp/boundary_constraints.hpp), [trajectory_cost.hpp](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/cone_planner_comparison/cpp/trajectory_cost.hpp).
+구현: [DelaunayTri.cpp](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/vendor/urinay/src/modules/DelaunayTri.cpp), [WayComputer.cpp](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/vendor/urinay/src/modules/WayComputer.cpp), [boundary_constraints.hpp](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/cone_planner_comparison/cpp/boundary_constraints.hpp), [trajectory_cost.hpp](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/cone_planner_comparison/cpp/trajectory_cost.hpp).
 
 ### 6.4 이전 경로 참조와 출력의 구분
 
@@ -237,7 +238,7 @@ $$
 
 `Selection::finish()`의 복구·안정화·곡률 관련 처리는 참조 이력을 관리합니다. 함수 내부에서 계산한 복구 경로가 `Core::process()`의 최종 출력 경로를 교체하지는 않습니다. 따라서 `recovery` 또는 `supervisor` 설정에 값이 존재한다는 이유만으로 복구 경로가 최종 출력에 적용되는 것은 아닙니다.
 
-구현: [selection.cpp](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_cone_cpp/src/selection.cpp).
+구현: [selection.cpp](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_cone_cpp/src/selection.cpp).
 
 ## 7. ROS 플래너 입출력과 실행 감시
 
@@ -253,7 +254,7 @@ $$
 
 | 상황 | 플래너 출력 |
 |---|---|
-| 원호 통과 콘 <3 | 빈 경로, `STOP`, `arc_gate_insufficient_cones` |
+| 원호 통과 콘 0개 | 빈 경로, `STOP`, `arc_gate_insufficient_cones` |
 | 게이트 통과 후 유효한 경로 ≥2점 | 중앙 경로, `CURRENT` |
 | 게이트 통과 후 탐색 실패 | 빈 경로, `STOP`. 일반적인 실패는 `no_cached_path`로 정리 |
 | 입력 만료·TF 누락·잘못된 스캔 | 결과 무효화 또는 빈 경로와 해당 사유 출력 |
@@ -272,7 +273,7 @@ $$
 
 **원호 게이트의 허용·차단에는 시간 조건이 없으며, 위 시간 제한은 입력과 계산 결과의 유효성을 관리하기 위한 것입니다.**
 
-구현: [planner node](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_cone_cpp/src/node.cpp), [ConeTrajectory.msg](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/packages/rubber_control_msgs/msg/ConeTrajectory.msg).
+구현: [planner node](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_cone_cpp/src/node.cpp), [ConeTrajectory.msg](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/packages/rubber_control_msgs/msg/ConeTrajectory.msg).
 
 ## 8. 설정 해석 시 주의할 항목
 
@@ -295,19 +296,19 @@ Ubuntu 22.04 / ROS 2 Humble 기준입니다. 필요한 패치 적용 Urinay 소�
 새로 내려받을 때는 최신 브랜치를 지정합니다.
 
 ```bash
-git clone --branch perf/rubber_c++ --single-branch https://github.com/YJS906/autorace_rubber_centerline.git
+git clone --branch feat/rubber_arc_min1_c++ --single-branch https://github.com/YJS906/autorace_rubber_centerline.git
 cd autorace_rubber_centerline
 ```
 
 이미 복제한 저장소라면 저장소 루트에서 최신 브랜치로 전환합니다.
 
 ```bash
-git fetch origin 'refs/heads/perf/rubber_c++:refs/remotes/origin/perf/rubber_c++'
-git switch perf/rubber_c++
-git pull --ff-only origin perf/rubber_c++
+git fetch origin 'refs/heads/feat/rubber_arc_min1_c++:refs/remotes/origin/feat/rubber_arc_min1_c++'
+git switch feat/rubber_arc_min1_c++
+git pull --ff-only origin feat/rubber_arc_min1_c++
 ```
 
-`perf/rubber_c++` 브랜치에서 의존성을 설치하고 빌드·테스트합니다.
+`feat/rubber_arc_min1_c++` 브랜치에서 의존성을 설치하고 빌드·테스트합니다.
 
 ```bash
 sudo apt install build-essential cmake python3-colcon-common-extensions \
@@ -352,35 +353,42 @@ ros2 bag play /path/to/bag --clock --topics /scan /tf /tf_static
 
 | 검증 | 결과 |
 |---|---|
-| 독립 저장소 Release 빌드 | 현재 배포 구성의 빌드 성공 |
-| 원호 게이트·시작 설정 C++ 단위 검사 | 게이트 동작, YAML 수명 독립성, 선택 설정 및 초기화 오류 검사 7항목 통과 |
-| 독립 bag 재현 | 10개 bag, 4,209개 유효 스캔에서 원본의 검출·원호 판정·경로·사유 정확히 일치 |
+| 로컬 Release 빌드 | 3개 패키지 빌드·설치 성공, 소스·설치 설정 일치 |
+| 개인 저장소 독립 배포 검증 | 원본과 80개 파일 일치, C++ 검사 34항목, 4,209스캔 출력 비교 및 ROS 403스캔 재현 통과 |
+| 이전 독립 저장소 Release 빌드 | 이전 3개 게이트의 독립 배포 구성 빌드 성공 |
+| 원호 게이트·시작 설정 C++ 단위 검사 | 기본 1개 게이트의 즉시 차단·재허용, 3개 게이트 설정, YAML 수명 독립성 및 초기화 오류 검사 9항목 통과 |
+| 1개 게이트 변경 비교 | 10개 bag, 4,209스캔에서 기존 경로 2,667 → 2,841스캔. 새 경로 174스캔, 기존 경로 유실 0스캔, 기존 경로 좌표 변경 87스캔 |
+| 설치 기본값의 1개 게이트 재현 | 10개 bag, 4,209스캔의 모든 출력이 검토한 1개 게이트 결과와 정확히 일치 |
+| 설치 기본값의 1개 게이트 ROS 재현 | 403스캔의 경로·상태·사유 일치, 좌표 오차 0. TF 누락·입력 만료·시간 역행 검사 통과 |
+| 이전 3개 게이트의 독립 bag 재현 | 2개 bag, 795개 유효 스캔에서 원본의 검출·원호 판정·경로·사유 일치 |
 | 독립 ROS 시작 | 플래너 시작 및 기본 구성의 시각화 토픽 미발행 확인 |
-| 원본 게이트 검증 | 10개 bag, 4,209개 유효 스캔 |
-| 원본 ROS 경로 재현 | 대상 bag 403스캔, 오프라인 결과와 좌표 오차 0 |
+| 이전 3개 게이트 검증 | 10개 bag, 4,209개 유효 스캔 |
+| 이전 3개 게이트 ROS 경로 재현 | 대상 bag 403스캔, 오프라인 결과와 좌표 오차 0 |
 | YAML 시작 설정 캐시 회귀 | 10개 bag, 4,209스캔의 검출·원호 증거·경계·경로·사유가 변경 전과 정확히 일치 |
 | 선택 설정·다른 설정값 회귀 | 게이트 생략/비활성화, 연결 거리 기본값, 복구 비활성화 등 7개 구성의 2,401스캔 일치 |
 | 설정 캐시 ROS 재현 | 403스캔의 경로·상태·사유 일치, TF 누락·시간 역행·입력 만료 검사 통과 |
 
-시작 설정 캐시의 [변경 전후 검증 결과](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/docs/validation/yaml_startup_cache.json)는 설정값을 변경하지 않고 동일 입력을 재생한 결과입니다. 같은 데스크톱의 Release 빌드에서 측정한 평균 계산 시간은 0.967ms에서 0.434ms로 약 55% 감소했습니다. 시작 설정 처리, 입력 파일 해석, 출력 직렬화, ROS 통신 및 TF 대기는 측정에서 제외했습니다.
+시작 설정 캐시의 [변경 전후 검증 결과](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/docs/validation/yaml_startup_cache.json)는 이전 3개 게이트 설정을 유지하고 동일 입력을 재생한 당시 결과입니다. 같은 데스크톱의 Release 빌드에서 측정한 평균 계산 시간은 0.967ms에서 0.434ms로 약 55% 감소했습니다. 시작 설정 처리, 입력 파일 해석, 출력 직렬화, ROS 통신 및 TF 대기는 측정에서 제외했습니다.
 
-| Bag | 유효 스캔 | 기존 C++ 경로 | 원호 통과 후보만으로 경로 계산한 이전 실험 | 현재 게이트 + 기존 후보 전체 경로 |
-|---|---:|---:|---:|---:|
-| `rubber_20261108_222805` | 403 | 322 | 246 | **300** |
-| `YJS-BAG` | 392 | 250 | 188 | **201** |
+현재 1개 게이트의 [비교 검증 결과](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/docs/validation/arc_gate_min1.json)는 `detector.arc_gate.min_cones`만 3에서 1로 바꾼 동일 입력 재생입니다. 원호 형상 기준과 최소 거리 0.16m는 유지했습니다. 추가로 허용된 630스캔 중 174스캔에서 경로가 생성됐고, 456스캔은 기본 후보 부족이나 경로 탐색 실패로 빈 경로였습니다. 기존 경로가 달라진 87스캔은 매 스캔 전에 양쪽 이력을 동일하게 초기화하면 출력이 정확히 일치했습니다. 더 많은 경로 출력이 경로 정답 일치율이나 실차 주행 성공률의 향상을 의미하지는 않습니다.
+
+| Bag | 유효 스캔 | 기존 C++ 경로 | 원호 통과 후보만으로 경로 계산한 이전 실험 | 이전 3개 게이트 + 기존 후보 전체 | 현재 1개 게이트 + 기존 후보 전체 |
+|---|---:|---:|---:|---:|---:|
+| `rubber_20261108_222805` | 403 | 322 | 246 | 300 | **321** |
+| `YJS-BAG` | 392 | 250 | 188 | 201 | **234** |
 
 이 표의 수치는 경로가 2점 이상 생성된 **프레임 수**입니다. 콘 검출 정확도, 경로의 정답 일치율 또는 미션 성공률을 의미하지 않습니다. 비교 좌표 허용 오차는 $10^{-9}$m이며 검증 장비의 처리 시간을 LIMO 차량 CPU 성능으로 일반화하지 않습니다.
 
 ### 알려진 한계
 
 - 벽 조각·기둥·차량 일부가 기본 기하 조건을 통과할 수 있습니다. 원호 게이트가 열린 뒤에는 원호에 탈락한 후보도 실제 경로 계산에 참여합니다.
-- 최소 5점 조건은 먼 콘·가려진 콘을 제외할 수 있고, 3개 경계에서 스캔별 허용·차단이 반복될 수 있습니다. 현재 게이트에는 히스테리시스가 없습니다.
+- 최소 5점 조건은 먼 콘·가려진 콘을 제외할 수 있고, 원호 통과 개수가 0개와 1개 사이로 바뀌면 스캔별 허용·차단이 반복될 수 있습니다. 현재 게이트에는 히스테리시스가 없습니다.
 - 연결 간격·폭·교차 제약은 물체 클래스를 보장하지 않습니다. 오검출이 정상 경계처럼 이어지면 경로에 사용될 수 있습니다.
 - 스캔 내부 motion compensation과 학습 기반 의미 분류는 구현하지 않습니다.
 - 빔 탐색의 폭과 깊이는 제한되지만 전체 검출 후보 수에는 45개 제한이 없습니다. 삼각분할을 포함한 전체 처리의 최악 실행시간을 보장하는 구조는 아닙니다.
 - 기록 입력을 이용한 재현 검증이며 실차 폐루프 경로 추종 검증은 수행하지 않았습니다.
 
-검증 자료: [현재 설정 캐시 독립 배포 검증](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/docs/validation/yaml_startup_cache_export.json), [원본 설정 캐시 검증](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/docs/validation/yaml_startup_cache.json), [이전 독립 구성 보고서](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/docs/validation/standalone_export.json), [독립 ROS 시작](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/docs/validation/standalone_launch.json), [원본 게이트 보고서](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/docs/validation/original_gate_report.json).
+검증 자료: [현재 1개 게이트의 독립 배포 검증](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/docs/validation/arc_gate_min1_export.json), [독립 구성 보고서](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/docs/validation/standalone_export.json), [독립 ROS 시작](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/docs/validation/standalone_launch.json), [원본 전체 보고서](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/docs/validation/original_gate_report.json).
 
 ## 11. 소스 구성과 출처
 
@@ -395,8 +403,8 @@ ros2 bag play /path/to/bag --clock --topics /scan /tf /tf_static
 | `docs/validation/` | 공개한 검증 범위와 결과 |
 
 기반 커밋은 협업 저장소 `DCAM1/autorace_2026`의 `jinseung` 브랜치
-[`65b2ff3`](https://github.com/DCAM1/autorace_2026/commit/65b2ff3d8e4b29259cba6d459e14108ad21a7313)입니다.
+[`4ca8ce6`](https://github.com/DCAM1/autorace_2026/commit/4ca8ce69c7f472a4129a9a98b187312943f80564)입니다.
 Urinay는 `origovi/urinay`의 `a8fe5c004d9583755b58112c05fda70147853dc0`에 로컬 패치를 적용했습니다.
-원본 경로·파일 해시와 의존 소스 출처는 [SOURCE.json](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/SOURCE.json)에 기록했습니다.
+원본 경로·파일 해시와 의존 소스 출처는 [SOURCE.json](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/SOURCE.json)에 기록했습니다.
 
-루트 [GPL 라이선스](https://github.com/YJS906/autorace_rubber_centerline/blob/e6128e238cf407b3f8f5431e971d3067ff521f62/LICENSE), 의존 소스의 라이선스 및 `packages/rubber_control/vendor/junho/`의 저작권·라이선스 고지를 보존합니다.
+루트 [GPL 라이선스](https://github.com/YJS906/autorace_rubber_centerline/blob/c10e2d1006bdc556f8ce831c4864f6c2d13c147a/LICENSE), 의존 소스의 라이선스 및 `packages/rubber_control/vendor/junho/`의 저작권·라이선스 고지를 보존합니다.
