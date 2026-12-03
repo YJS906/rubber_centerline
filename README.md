@@ -1,5 +1,7 @@
 [![라바콘 중앙경로 생성 데모](https://img.youtube.com/vi/NC2RWVovSxQ/maxresdefault.jpg)](https://youtu.be/NC2RWVovSxQ)
 
+사진을 누르시면 유튜브로 연결됩니다.
+
 # autorace_rubber_centerline
 
 2D LiDAR로 라바콘을 검출하고 중앙 주행 경로를 생성하는 ROS 2 C++ 패키지. LIMO Pro의 라바콘 구간 주행을 위해 개발했으며, 센서 입력부터 경로 생성까지 RViz 없이 실행할 수 있다.
