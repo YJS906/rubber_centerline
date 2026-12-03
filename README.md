@@ -8,8 +8,6 @@
 
 `LaserScan`과 관측 시각의 TF를 받아 콘 후보를 추출하고, 원호 검사와 Delaunay 삼각분할, 경계 제약을 적용한 빔 탐색으로 경로를 계산한다. 출력은 `nav_msgs/Path`와 경로 유효기간·상태를 포함한 `ConeTrajectory`다. 기존 PD/Pure Pursuit 추종기는 선택적으로 함께 실행한다.
 
-현재 코드는 `DCAM1/autorace_2026`의 `main` 커밋 [`0a3aab6`](https://github.com/DCAM1/autorace_2026/commit/0a3aab61ae93d8fc87584fd36f2c422fff9cef19)을 기준으로 동기화했다. 원호 게이트 기본값은 **콘 2개**다. 이전 1개 게이트 브랜치로 전환할 필요 없이 이 저장소의 `main`을 사용한다.
-
 ## 빌드
 
 Ubuntu 22.04, ROS 2 Humble, C++17 기준. ROS 2 설치 후 다음 의존성을 추가한다.
