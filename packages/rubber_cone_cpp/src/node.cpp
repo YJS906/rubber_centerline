@@ -1,4 +1,6 @@
 #include "core.hpp"
+#include <std_msgs/msg/bool.hpp>
+#include <std_msgs/msg/float64.hpp>
 #include <ament_index_cpp/get_package_share_directory.hpp>
 #include <atomic>
 #include <chrono>
@@ -36,12 +38,20 @@ public:
     frame_ = option<std::string>("scan_frame", "");
     auto topic = option<std::string>("scan_topic", "/scan");
     hz_ = option("max_processing_hz", 20.);
+    base_speed_ = option("base_speed_mps", .3);
+    if (!std::isfinite(base_speed_) || base_speed_ < 0 || base_speed_ > .7)
+      throw std::invalid_argument("base_speed_mps must be in [0, 0.7]");
+    mux_outputs_ = option("publish_mux_outputs", true);
+    if (mux_outputs_) {
+      path_pub_ = create_publisher<nav_msgs::msg::Path>("/planning/cone_centerline", 1);
+      speed_pub_ = create_publisher<std_msgs::msg::Float64>("/planning/cone_speed_ref", 1);
+    }
     max_rays_ = option("max_scan_rays", 20000);
     wait_ = option("tf_wait_s", .03);
     pose_age_ = option("max_pose_age_s", .05);
     tilt_ = option("max_roll_pitch_rad", .1);
-    timeout_ = number(cfg["control_bridge"], "scan_timeout_s");
-    wall_timeout_ = number(cfg["control_bridge"], "wall_timeout_s");
+    timeout_ = cfg["control_bridge"]["scan_timeout_s"].as<double>();
+    wall_timeout_ = cfg["control_bridge"]["wall_timeout_s"].as<double>();
     for (double v : {pose_age_, tilt_, timeout_, wall_timeout_})
       if (!std::isfinite(v) || v <= 0)
         throw std::invalid_argument("Invalid timeout/pose limits");
@@ -63,6 +73,12 @@ public:
     sub_ = create_subscription<Laser>(
         topic, rclcpp::SensorDataQoS().keep_last(1),
         [this](Laser::ConstSharedPtr scan) { receive(std::move(scan)); });
+    course_reset_sub_ = create_subscription<std_msgs::msg::Bool>("/mission/course_reset", 1,
+        [this](std_msgs::msg::Bool::ConstSharedPtr msg) {
+          if (!msg->data) return;
+          std::lock_guard<std::mutex> lock(mutex_);
+          invalidate(now().nanoseconds(), "course_reset");
+        });
     timer_ = create_wall_timer(std::chrono::milliseconds(50), [this] { watchdog(); });
     progress_wall_ = wall();
     stop(0, "awaiting_scan");
@@ -110,6 +126,20 @@ private:
       out.path.poses.push_back(pose);
     }
     pub_->publish(out);
+    if (mux_outputs_) {
+      std_msgs::msg::Float64 speed;
+      speed.data = base_speed_ * out.speed_scale;
+      speed_pub_->publish(speed);
+      // Preserve scan stamp/frame. Existing mux performs base_link projection,
+      // P30 ownership and invalidation; only the common PD owns commands.
+      if (out.speed_scale > 0 && out.path.poses.size() >= 2) {
+        path_pub_->publish(out.path);
+      } else {
+        nav_msgs::msg::Path empty;
+        empty.header = out.path.header;
+        path_pub_->publish(empty);
+      }
+    }
   }
   void stop(int64_t stamp, const std::string &reason) {
     publish({}, stamp, stamp, reason);
@@ -288,6 +318,10 @@ private:
   rclcpp::JumpHandler::SharedPtr jump_;
   std::unique_ptr<Core> core_;
   std::string fixed_, body_, frame_, source_;
+  double base_speed_;
+  bool mux_outputs_;
+  rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr path_pub_;
+  rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr speed_pub_;
   double hz_, wait_, pose_age_, tilt_, timeout_, wall_timeout_;
   int max_rays_;
   std::atomic<bool> running_{true}, jumped_{false};
@@ -300,6 +334,7 @@ private:
   double progress_wall_ = 0, output_wall_ = 0;
   rclcpp::Publisher<Trajectory>::SharedPtr pub_;
   rclcpp::Subscription<Laser>::SharedPtr sub_;
+  rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr course_reset_sub_;
   rclcpp::TimerBase::SharedPtr timer_;
 };
 } // namespace rubber

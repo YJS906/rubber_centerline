@@ -28,10 +28,10 @@ static std::array<double,2> corner_fit(const Path &q){
   }
   return {std::sqrt(best/n),turn};
 }
-static void fit(const Path &q,const YAML::Node &c,ArcEvidence &out){
+static void fit(const Path &q,const ArcGateConfig &c,ArcEvidence &out){
   const size_t n=q.size();
   auto fail=[&](const char *reason){out.reason=reason;};
-  if(n<c["min_points"].as<size_t>()){fail("arc_insufficient_points");return;}
+  if(n<c.min_points){fail("arc_insufficient_points");return;}
   V mean=V::Zero();for(const auto &p:q)mean+=p;mean/=n;
   Path local;double squared=0;
   Eigen::MatrixXd matrix(n,2);
@@ -46,9 +46,9 @@ static void fit(const Path &q,const YAML::Node &c,ArcEvidence &out){
   if(!solve(a,b,abc)){fail("arc_degenerate");return;}
   V center=abc.head<2>()*scale;
   double radius=std::sqrt(std::max(0.,abc[2]+abc.head<2>().squaredNorm()))*scale;
-  double max_radius=number(c,"max_radius_m");
+  double max_radius=c.max_radius_m;
   if(!(radius>0&&radius<=4*max_radius)){fail("arc_radius");return;}
-  for(int iteration=0;iteration<c["max_iterations"].as<int>();++iteration){
+  for(int iteration=0;iteration<c.max_iterations;++iteration){
     Eigen::MatrixXd jac(n,3);Eigen::VectorXd residual(n);double error=0;
     for(size_t i=0;i<n;++i){
       V delta=center-local[i];double distance=delta.norm();
@@ -76,17 +76,17 @@ static void fit(const Path &q,const YAML::Node &c,ArcEvidence &out){
     double theta=std::atan2(q[i].y()-center.y(),q[i].x()-center.x());
     if(i){while(theta-previous>M_PI)theta-=2*M_PI;while(theta-previous< -M_PI)theta+=2*M_PI;}
     previous=theta;min_theta=std::min(min_theta,theta);max_theta=std::max(max_theta,theta);
-    if((q[i]-center).dot(q[i])/std::max(q[i].norm(),1e-9)<=number(c,"facing_tolerance_m"))++front;
+    if((q[i]-center).dot(q[i])/std::max(q[i].norm(),1e-9)<=c.facing_tolerance_m)++front;
   }
   out.radius=radius;out.rmse=std::sqrt(error/n);out.span=max_theta-min_theta;
-  if(radius<number(c,"min_radius_m")||radius>max_radius){fail("arc_radius");return;}
-  if(out.span<number(c,"min_arc_span_rad")||out.span>number(c,"max_arc_span_rad")){fail("arc_span");return;}
-  if(out.rmse>number(c,"max_rmse_m")||out.rmse/radius>number(c,"max_relative_rmse")){fail("arc_residual");return;}
-  if(out.rmse/std::max(line_rmse,1e-12)>number(c,"max_line_rmse_ratio")){fail("arc_line_like");return;}
-  if(double(front)/n<number(c,"min_facing_fraction")){fail("arc_wrong_facing");return;}
+  if(radius<c.min_radius_m||radius>max_radius){fail("arc_radius");return;}
+  if(out.span<c.min_arc_span_rad||out.span>c.max_arc_span_rad){fail("arc_span");return;}
+  if(out.rmse>c.max_rmse_m||out.rmse/radius>c.max_relative_rmse){fail("arc_residual");return;}
+  if(out.rmse/std::max(line_rmse,1e-12)>c.max_line_rmse_ratio){fail("arc_line_like");return;}
+  if(double(front)/n<c.min_facing_fraction){fail("arc_wrong_facing");return;}
   if(n>=6){
     auto corner=corner_fit(local);
-    if(out.rmse>number(c,"corner_min_circle_rmse_m")&&corner[1]>number(c,"corner_min_angle_rad")&&corner[0]<out.rmse*number(c,"corner_rmse_ratio")){
+    if(out.rmse>c.corner_min_circle_rmse_m&&corner[1]>c.corner_min_angle_rad&&corner[0]<out.rmse*c.corner_rmse_ratio){
       fail("arc_corner_like");return;
     }
   }
@@ -94,24 +94,7 @@ static void fit(const Path &q,const YAML::Node &c,ArcEvidence &out){
   out.center=center;out.min_angle=min_theta;out.max_angle=max_theta;
 }
 
-void validate_arc_gate(const YAML::Node &c) {
-  for (const auto *key : {"min_radius_m", "max_radius_m", "max_rmse_m", "max_relative_rmse",
-       "max_line_rmse_ratio", "min_arc_span_rad", "max_arc_span_rad", "min_facing_fraction",
-       "facing_tolerance_m", "corner_rmse_ratio", "corner_min_angle_rad", "corner_min_circle_rmse_m"}) {
-    const double value = number(c, key);
-    if (!std::isfinite(value) || value <= 0)
-      throw std::invalid_argument(std::string("Invalid arc gate parameter: ") + key);
-  }
-  if (number(c, "min_radius_m") >= number(c, "max_radius_m") ||
-      number(c, "min_arc_span_rad") >= number(c, "max_arc_span_rad") ||
-      number(c, "max_arc_span_rad") > 2 * M_PI ||
-      number(c, "min_facing_fraction") > 1 || number(c, "max_line_rmse_ratio") > 1 ||
-      number(c, "corner_rmse_ratio") > 1 || c["min_points"].as<int>() < 5 ||
-      c["min_cones"].as<int>() < 1 || c["max_iterations"].as<int>() < 1 ||
-      c["max_iterations"].as<int>() > 12)
-    throw std::invalid_argument("Invalid arc gate bounds");
-}
-ArcEvidence check_arc(const Path &points, const YAML::Node &config) {
+ArcEvidence check_arc(const Path &points, const ArcGateConfig &config) {
   ArcEvidence out;
   out.points = points.size();
   for (const auto &p : points)

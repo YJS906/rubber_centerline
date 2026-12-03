@@ -1,0 +1,86 @@
+{
+  "source_repository": "https://github.com/DCAM1/autorace_2026",
+  "source_branch": "main",
+  "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+  "environment": {
+    "os": "Ubuntu 22.04 container",
+    "ros": "Humble",
+    "build_type": "Release"
+  },
+  "build": {
+    "command": "./scripts/build_cpp.sh",
+    "packages": [
+      "rubber_control_msgs",
+      "rubber_cone_cpp",
+      "rubber_control"
+    ],
+    "passed": true
+  },
+  "unit_tests": {
+    "command": "./scripts/test_cpp.sh",
+    "tests": 34,
+    "suites": [
+      {
+        "suite": "test_arc_gate.gtest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "suite": "test_input_guard.gtest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "suite": "test_lane_adapter.gtest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "suite": "test_pd.gtest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "suite": "test_pure_pursuit.gtest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      }
+    ],
+    "passed": true
+  },
+  "ros_integration": {
+    "passed": true,
+    "checks": [
+      "CURRENT path, frame, expiry and mux outputs",
+      "Single arc blocks planning and clears mux outputs",
+      "Planning resumes after gate reopens",
+      "Course reset invalidates output and advances epoch",
+      "Input timeout stops output"
+    ],
+    "command": "ROS_DOMAIN_ID=173 ROS_LOCALHOST_ONLY=1 python3 scripts/test_planner_ros.py",
+    "input": "Synthetic circular cone returns and stationary static TF; no vehicle commands"
+  },
+  "source_verification": {
+    "manifest_files": 75,
+    "synced_files": 48,
+    "adapted_files": [
+      "packages/rubber_cone_cpp/CMakeLists.txt"
+    ],
+    "all_sha256_match": true
+  },
+  "scope": "Release build, unit tests and synthetic ROS integration. No new recorded-bag replay or physical closed-loop driving test.",
+  "standalone_launch": {
+    "command": "./scripts/run_cpp_rubber.sh drive:=false speed_mps:=0.3",
+    "passed": true,
+    "checks": [
+      "Planner and PD controller started",
+      "Controller output was /rubber_control/test/ack_cmd",
+      "Both processes exited cleanly on SIGINT"
+    ]
+  }
+}

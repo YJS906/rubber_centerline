@@ -19,8 +19,8 @@ void Selection::reset() {
   active_ = false;
 }
 double Selection::radius() const {
-  return number(cfg_["supervisor"], "test_footprint_radius_m") +
-         number(cfg_["supervisor"], "clearance_margin_m");
+  return cfg_.supervisor.test_footprint_radius_m +
+         cfg_.supervisor.clearance_margin_m;
 }
 Path Selection::prepare(int64_t stamp, const Pose &pose, const Scan &scan,
                         const std::string &status) {
@@ -40,10 +40,10 @@ Path Selection::prepare(int64_t stamp, const Pose &pose, const Scan &scan,
   if (!pending_.empty() && pending_pose_ && pose_)
     pending_ = move(pending_, *pending_pose_, *pose_);
   if (selection_ && pose_ &&
-      (stamp - selection_->stamp) * 1e-9 <= number(cfg_["trajectory"], "reference_max_age_s")) {
+      (stamp - selection_->stamp) * 1e-9 <= cfg_.trajectory.reference_max_age_s) {
     auto projected = project(move(selection_->path, selection_->pose, *pose_), V::Zero());
     if (projected.path.size() >= 2 &&
-        projected.offset <= number(cfg_["trajectory"], "reference_start_distance_m") &&
+        projected.offset <= cfg_.trajectory.reference_start_distance_m &&
         evidence(scan_, clip(projected.path, .8), radius()) != "obstacle")
       reference_ = projected.path;
   }
@@ -51,31 +51,31 @@ Path Selection::prepare(int64_t stamp, const Pose &pose, const Scan &scan,
 }
 Path Selection::recover(const Path &xy, const std::map<uint32_t, double> &priors,
                         std::string &source) {
-  auto c = cfg_["recovery"];
+  const auto &c = cfg_.recovery;
   if (!pose_)
     return {};
-  if (c["hold_enabled"].as<bool>() && anchor_ &&
-      (stamp_ - anchor_->stamp) * 1e-9 <= number(c, "max_hold_s") &&
-      (pose_->head<2>() - anchor_->pose.head<2>()).norm() <= number(c, "max_hold_travel_m")) {
+  if (c.hold_enabled && anchor_ &&
+      (stamp_ - anchor_->stamp) * 1e-9 <= c.max_hold_s &&
+      (pose_->head<2>() - anchor_->pose.head<2>()).norm() <= c.max_hold_travel_m) {
     auto p = project(move(anchor_->path, anchor_->pose, *pose_), V::Zero());
-    if (p.offset <= number(cfg_["supervisor"], "max_start_offset_m") &&
-        length(p.path) >= number(c, "min_remaining_m") &&
+    if (p.offset <= cfg_.supervisor.max_start_offset_m &&
+        length(p.path) >= c.min_remaining_m &&
         evidence(scan_, p.path, radius()) == "clear") {
       source = "HELD";
       return p.path;
     }
   }
-  if (c["one_side_enabled"].as<bool>() && width_ &&
-      (stamp_ - width_->stamp) * 1e-9 <= number(c, "max_one_side_s"))
+  if (c.one_side_enabled && width_ &&
+      (stamp_ - width_->stamp) * 1e-9 <= c.max_one_side_s)
     for (int sign : {1, -1}) {
       std::vector<size_t> chosen;
       size_t other = 0;
       for (size_t i = 0; i < xy.size(); ++i) {
         auto it = priors.find(i);
         double value = it == priors.end() ? 0 : it->second * sign;
-        if (value >= number(c, "min_side_confidence"))
+        if (value >= c.min_side_confidence)
           chosen.push_back(i);
-        if (value <= -number(c, "min_side_confidence"))
+        if (value <= -c.min_side_confidence)
           ++other;
       }
       if (chosen.size() < 3 || other >= 2)
@@ -91,12 +91,12 @@ Path Selection::recover(const Path &xy, const std::map<uint32_t, double> &priors
       for (size_t i = 1; i < boundary.size(); ++i) {
         delta.push_back(boundary[i] - boundary[i - 1]);
         double gap = delta.back().norm();
-        if (gap < .02 || gap > number(cfg_["boundary_constraints"], "max_gap_m"))
+        if (gap < .02 || gap > cfg_.boundary_constraints.max_gap_m)
           valid = false;
         if (delta.size() > 1 &&
             std::abs(angle(std::atan2(delta.back().y(), delta.back().x()) -
                            std::atan2(delta[delta.size() - 2].y(), delta[delta.size() - 2].x()))) >
-                number(cfg_["boundary_constraints"], "max_turn_rad"))
+                cfg_.boundary_constraints.max_turn_rad)
           valid = false;
       }
       if (!valid)
@@ -110,9 +110,9 @@ Path Selection::recover(const Path &xy, const std::map<uint32_t, double> &priors
       }
       auto p = project(path, V::Zero());
       auto agreement = difference(reference_, p.path);
-      if (p.offset <= number(cfg_["supervisor"], "max_start_offset_m") &&
-          length(p.path) >= number(c, "min_remaining_m") && agreement &&
-          (*agreement)[0] <= number(c, "max_inferred_deviation_m") &&
+      if (p.offset <= cfg_.supervisor.max_start_offset_m &&
+          length(p.path) >= c.min_remaining_m && agreement &&
+          (*agreement)[0] <= c.max_inferred_deviation_m &&
           evidence(scan_, p.path, radius()) == "clear") {
         source = "ONE_SIDED";
         return p.path;
@@ -122,7 +122,7 @@ Path Selection::recover(const Path &xy, const std::map<uint32_t, double> &priors
 }
 void Selection::finish(const Result &result, const Path &xy,
                        const std::map<uint32_t, double> &priors, double heading) {
-  auto c = cfg_["supervisor"];
+  const auto &c = cfg_.supervisor;
   Path path = result.path;
   std::string source = path.size() >= 2 ? "CURRENT" : "NONE";
   if (path.size() < 2)
@@ -133,31 +133,31 @@ void Selection::finish(const Result &result, const Path &xy,
   auto visible = evidence(scan_, path, radius());
   auto geo = geometry(path);
   auto change = difference(reference_, path);
-  bool abrupt = change && ((*change)[0] > number(c, "switch_position_m") ||
-                           (*change)[1] > number(c, "switch_heading_rad") ||
-                           (*change)[2] > number(c, "switch_curvature_m_inv"));
+  bool abrupt = change && ((*change)[0] > c.switch_position_m ||
+                           (*change)[1] > c.switch_heading_rad ||
+                           (*change)[2] > c.switch_curvature_m_inv);
   auto pending = difference(pending_, path);
-  if (pending && (*pending)[0] <= number(c, "stable_position_m") &&
-      (*pending)[1] <= number(c, "stable_heading_rad"))
+  if (pending && (*pending)[0] <= c.stable_position_m &&
+      (*pending)[1] <= c.stable_heading_rad)
     ++stable_;
   else
     stable_ = 1;
   pending_ = path.size() >= 2 ? path : Path{};
   pending_pose_ = pose_;
-  double delta = number(c, "max_curvature_rate_m_inv_s") * std::clamp(dt_, 0., .3);
+  double delta = c.max_curvature_rate_m_inv_s * std::clamp(dt_, 0., .3);
   curvature_ += std::clamp(geo[1] - curvature_, -delta, delta);
-  bool settling = std::abs(geo[1] - curvature_) > number(c, "curvature_settle_tolerance");
+  bool settling = std::abs(geo[1] - curvature_) > c.curvature_settle_tolerance;
   bool reacquire = false;
-  if (path.size() >= 2 && ((!active_ && stable_ < c["reacquire_frames"].as<int>()) || abrupt || settling)) {
+  if (path.size() >= 2 && ((!active_ && stable_ < c.reacquire_frames) || abrupt || settling)) {
     reacquire = true;
-    if (stable_ >= c["reacquire_frames"].as<int>() && !settling) {
+    if (stable_ >= c.reacquire_frames && !settling) {
       reacquire = false;
     }
   }
   // This state controls history caching, not an actuator stop/speed policy.
   active_ = path.size() >= 2 && !reacquire;
   if (source == "CURRENT" && pose_ && visible != "obstacle" && available >= .12 &&
-      (!abrupt || stable_ >= c["reacquire_frames"].as<int>()))
+      (!abrupt || stable_ >= c.reacquire_frames))
     selection_ = Anchor{path, *pose_, stamp_};
   if (source == "CURRENT" && active_ && pose_) {
     anchor_ = Anchor{path, *pose_, stamp_};
@@ -177,7 +177,7 @@ void Selection::finish(const Result &result, const Path &xy,
         var += (w - mean) * (w - mean);
       std::sort(widths.begin(), widths.end());
       double median = (widths[(widths.size() - 1) / 2] + widths[widths.size() / 2]) / 2;
-      if (std::sqrt(var / widths.size()) < number(cfg_["recovery"], "max_width_std_m"))
+      if (std::sqrt(var / widths.size()) < cfg_.recovery.max_width_std_m)
         width_ = Width{result.left, result.right, median, *pose_, stamp_};
     }
   }

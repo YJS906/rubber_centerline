@@ -1,391 +1,463 @@
 {
   "source_repository": "https://github.com/DCAM1/autorace_2026",
-  "source_branch": "jinseung",
-  "source_commit": "51391faef70a69169f3cd947231c70c0681311aa",
-  "version": "feat/flag_c++_rubber",
+  "source_branch": "main",
+  "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+  "version": "upstream-main-20261119",
   "urinay_upstream": "https://github.com/origovi/urinay.git",
   "urinay_commit": "a8fe5c004d9583755b58112c05fda70147853dc0",
-  "note": "Native C++ packages and patched dependency source copied without changing their contents. ROS 1 visualization and Python reference runtime are not distributed in this standalone bundle. Build/launch scripts and README are adapted to the repository root.",
+  "note": "Planner, configuration, message definitions and planner dependencies synchronized from main. CMake dependency paths adapted to the standalone layout. The existing standalone controller is retained at its recorded source commit. Historical validation reports are not evidence for this revision.",
   "files": [
     {
-      "source": "src/rubber_control/packages/rubber_cone_cpp/CMakeLists.txt",
+      "source": "LICENSE",
+      "destination": "LICENSE",
+      "sha256": "73d45631f6f63b3e4b8109cd5a6452f13c8c95bf1dc4c2fdd966a4ac9786faf2",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/comparison/LICENSE",
+      "destination": "packages/cone_planner_comparison/LICENSE",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "73d45631f6f63b3e4b8109cd5a6452f13c8c95bf1dc4c2fdd966a4ac9786faf2"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/comparison/cpp/boundary_constraints.hpp",
+      "destination": "packages/cone_planner_comparison/cpp/boundary_constraints.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "77ebb7b98d39b664f62b485b10e49873502fc4448779277e26d9082c2191c812"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/comparison/cpp/trajectory_cost.hpp",
+      "destination": "packages/cone_planner_comparison/cpp/trajectory_cost.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "8bb47d4ca1fda914520c86012503fc1b5dd9028815e27d358afc8f4b41c23d73"
+    },
+    {
+      "source": "src/rubber_cone_cpp/CMakeLists.txt",
       "destination": "packages/rubber_cone_cpp/CMakeLists.txt",
-      "sha256": "90bec800b2abd81b04a70100d27c2d1c5670ca791627a8914add608a67901934"
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "4ab8584edd122fcd90b953ccd95639ab790285b3690d374bd11ea6ce34d7564d",
+      "source_sha256": "b2681504b8d9ead38b18b4327bf158aa9d422d827d44f0388a57abcd7ca4101c",
+      "adaptation": "Dependency paths use the existing standalone layout."
     },
     {
-      "source": "src/rubber_control/packages/rubber_cone_cpp/package.xml",
+      "source": "src/rubber_cone_cpp/config/good_rubber.yaml",
+      "destination": "packages/rubber_cone_cpp/config/good_rubber.yaml",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "ff83fee44f498958fc21903066dfcc5dc1a7aee1d5720b3f1c81742d2500dd5e"
+    },
+    {
+      "source": "src/rubber_cone_cpp/package.xml",
       "destination": "packages/rubber_cone_cpp/package.xml",
-      "sha256": "ace1d43e716e9c6328b6c0a4f03754f3fe5e68cec020a8fa2f4e574d65e80611"
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "6e6fc086f7a2b882a39424fbf171103e166624c54f25b16431faec8b7cbe1b8c"
     },
     {
-      "source": "src/rubber_control/packages/rubber_cone_cpp/src/arc_gate.cpp",
+      "source": "src/rubber_cone_cpp/src/arc_gate.cpp",
       "destination": "packages/rubber_cone_cpp/src/arc_gate.cpp",
-      "sha256": "c1278dc5ba05da5201d7da737ff3f7bb04baed136498457302422f36cac2bac9"
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "a1035c04de3cdae4a220cb86b0607ca36307731c8628c1ce610e17f8dc906e5b"
     },
     {
-      "source": "src/rubber_control/packages/rubber_cone_cpp/src/core.cpp",
+      "source": "src/rubber_cone_cpp/src/config.cpp",
+      "destination": "packages/rubber_cone_cpp/src/config.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "5d8d75ae41e7ad889cb507d3801efbe5899a4d8182a2a27630355c6528dbb513"
+    },
+    {
+      "source": "src/rubber_cone_cpp/src/config.hpp",
+      "destination": "packages/rubber_cone_cpp/src/config.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "c885234d198a3ca7b3fb16a8982747511d95005782b4879ef988a8c118dc4aaf"
+    },
+    {
+      "source": "src/rubber_cone_cpp/src/core.cpp",
       "destination": "packages/rubber_cone_cpp/src/core.cpp",
-      "sha256": "0a99fcf3d0f2572af27666cffde41c4456e937f4fb43c06c173d38513089fdc8"
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "8db106d2b669582e8cc6c4085bba44cb5b8b2eb6e229dd61ee4e245a99d457ba"
     },
     {
-      "source": "src/rubber_control/packages/rubber_cone_cpp/src/core.hpp",
+      "source": "src/rubber_cone_cpp/src/core.hpp",
       "destination": "packages/rubber_cone_cpp/src/core.hpp",
-      "sha256": "2f04c70bb4330abf97c9d65016574b4fb17d2e69d461a37077f23256dd5f78e8"
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "60f73d710c2d819e09b8b24fd467ad9e9ee9d3a317548e512139f588bd6f8289"
     },
     {
-      "source": "src/rubber_control/packages/rubber_cone_cpp/src/geometry.cpp",
+      "source": "src/rubber_cone_cpp/src/geometry.cpp",
       "destination": "packages/rubber_cone_cpp/src/geometry.cpp",
-      "sha256": "f60a8d759aa157acf76af09ff445ed663edf2c7405115250b53b23fe141809ed"
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "266d480d2a73a4b95a7c9de2fd0f857e9fdcfc293c20a9d48d2013be6dd9945b"
     },
     {
-      "source": "src/rubber_control/packages/rubber_cone_cpp/src/memory.cpp",
+      "source": "src/rubber_cone_cpp/src/memory.cpp",
       "destination": "packages/rubber_cone_cpp/src/memory.cpp",
-      "sha256": "041a975379ce9167ba1189dc8360697eb962ef8837079ef8e4590e07ba8c337c"
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "6f915e6e93787959cc1e84c007576cea1786e72f5c0ea917782b520aa040af37"
     },
     {
-      "source": "src/rubber_control/packages/rubber_cone_cpp/src/node.cpp",
+      "source": "src/rubber_cone_cpp/src/node.cpp",
       "destination": "packages/rubber_cone_cpp/src/node.cpp",
-      "sha256": "7fa7e47b7d3bcc457f6eac473b686c3ff7308560665c2f872ecf792a039b4634"
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "91697ca18474a1b8890c9ef09e3f612973ee4f2afc26e3539a45316284d2d847"
     },
     {
-      "source": "src/rubber_control/packages/rubber_cone_cpp/src/selection.cpp",
+      "source": "src/rubber_cone_cpp/src/selection.cpp",
       "destination": "packages/rubber_cone_cpp/src/selection.cpp",
-      "sha256": "07944dea2af674862fec2b0250a0805e845f26659dab6d890e60a5d8e8fa37d5"
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "2f0310e97c396b0ffdeb7f56b44b58bfd28e6cec666670e1015702183aa3d75e"
     },
     {
-      "source": "src/rubber_control/packages/rubber_cone_cpp/test/core_replay.cpp",
+      "source": "src/rubber_cone_cpp/test/core_replay.cpp",
       "destination": "packages/rubber_cone_cpp/test/core_replay.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
       "sha256": "f87079f49b374473c9ae25a7d3c757dc47ac1df0c0079165b8d11da2ec15f4e2"
     },
     {
-      "source": "src/rubber_control/packages/rubber_cone_cpp/test/test_arc_gate.cpp",
+      "source": "src/rubber_cone_cpp/test/test_arc_gate.cpp",
       "destination": "packages/rubber_cone_cpp/test/test_arc_gate.cpp",
-      "sha256": "007bbf24234f85b4901d4b749d665b7a8cf22ee4b44c9c7d6bc1e73b624ce374"
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "7ec128d4ebedf2fc40739c0b578eb6d35862778b4f546d7095971081cbe12cfb"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/CMakeLists.txt",
       "destination": "packages/rubber_control/CMakeLists.txt",
-      "sha256": "e532a6df7d0382a7b385c69b04112975ea0ba6a65011f80f5de92c2800d98852"
+      "sha256": "e532a6df7d0382a7b385c69b04112975ea0ba6a65011f80f5de92c2800d98852",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/config/controller.yaml",
       "destination": "packages/rubber_control/config/controller.yaml",
-      "sha256": "25ccc2f6d1dd182647f87f7f1154984270a2a2b0d1315719dff7535c4d3c83a2"
+      "sha256": "25ccc2f6d1dd182647f87f7f1154984270a2a2b0d1315719dff7535c4d3c83a2",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/include/rubber_control/input_guard.hpp",
       "destination": "packages/rubber_control/include/rubber_control/input_guard.hpp",
-      "sha256": "a1a0c26175849fea3b2e09440e70f9b83220d96ba9ef62fc534d11151778d9eb"
+      "sha256": "a1a0c26175849fea3b2e09440e70f9b83220d96ba9ef62fc534d11151778d9eb",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/launch/cpp_rubber.launch.py",
       "destination": "packages/rubber_control/launch/cpp_rubber.launch.py",
-      "sha256": "0f1c7cf147764cb1bb7c0f03b3cc303b4c3371c4d822c402b13127bd76e786df"
+      "sha256": "0f1c7cf147764cb1bb7c0f03b3cc303b4c3371c4d822c402b13127bd76e786df",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/package.xml",
       "destination": "packages/rubber_control/package.xml",
-      "sha256": "09641e4db55ef34cd7a0367f4406f7102691da2bc5dfcb17a5026b1c0596376b"
+      "sha256": "09641e4db55ef34cd7a0367f4406f7102691da2bc5dfcb17a5026b1c0596376b",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/src/controller_node.cpp",
       "destination": "packages/rubber_control/src/controller_node.cpp",
-      "sha256": "43f4c545652951882ffa4d5ec3b41ca59dd462547547f05c7ce2b366a85fdd0a"
+      "sha256": "43f4c545652951882ffa4d5ec3b41ca59dd462547547f05c7ce2b366a85fdd0a",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/test/test_input_guard.cpp",
       "destination": "packages/rubber_control/test/test_input_guard.cpp",
-      "sha256": "528b56fcc62bd885c2549b8ebfc6e43aba05217ad1bc8455b2fcd45c8bd423a8"
+      "sha256": "528b56fcc62bd885c2549b8ebfc6e43aba05217ad1bc8455b2fcd45c8bd423a8",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/COPYING.autorace",
       "destination": "packages/rubber_control/vendor/junho/COPYING.autorace",
-      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/COPYING.pure_pursuit",
       "destination": "packages/rubber_control/vendor/junho/COPYING.pure_pursuit",
-      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/include/autorace_control/derivative_filter.hpp",
       "destination": "packages/rubber_control/vendor/junho/include/autorace_control/derivative_filter.hpp",
-      "sha256": "1d1eb7e98758a78097fe0b82d9ac28bb6c37240749ca8376a7bc566d981733d2"
+      "sha256": "1d1eb7e98758a78097fe0b82d9ac28bb6c37240749ca8376a7bc566d981733d2",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/include/autorace_control/input_validator.hpp",
       "destination": "packages/rubber_control/vendor/junho/include/autorace_control/input_validator.hpp",
-      "sha256": "51dd94349c555568796a72389d56c81db743133ff45721ec15928509de48c911"
+      "sha256": "51dd94349c555568796a72389d56c81db743133ff45721ec15928509de48c911",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/include/autorace_control/lane_adapter.hpp",
       "destination": "packages/rubber_control/vendor/junho/include/autorace_control/lane_adapter.hpp",
-      "sha256": "b9be14631f15614ad3bb83b680cc6d48367d0b8410b8821bd3589cfbbcefb21f"
+      "sha256": "b9be14631f15614ad3bb83b680cc6d48367d0b8410b8821bd3589cfbbcefb21f",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/include/autorace_control/pd_controller.hpp",
       "destination": "packages/rubber_control/vendor/junho/include/autorace_control/pd_controller.hpp",
-      "sha256": "6cde1ad38746f1f4b0e9c26ac740b5d837f156ba26c0a514b1c85e3aeb59f76e"
+      "sha256": "6cde1ad38746f1f4b0e9c26ac740b5d837f156ba26c0a514b1c85e3aeb59f76e",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/include/autorace_control/pure_pursuit.hpp",
       "destination": "packages/rubber_control/vendor/junho/include/autorace_control/pure_pursuit.hpp",
-      "sha256": "2d0dafb71a9700ea231cdfc7b48db8abd391db4665f12d289204519785dab330"
+      "sha256": "2d0dafb71a9700ea231cdfc7b48db8abd391db4665f12d289204519785dab330",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/include/autorace_control/steering_limiter.hpp",
       "destination": "packages/rubber_control/vendor/junho/include/autorace_control/steering_limiter.hpp",
-      "sha256": "42e6f8daa616818e04dc849f01822a9c462f57b83bd72046cf4a6a9e7e6d23ba"
+      "sha256": "42e6f8daa616818e04dc849f01822a9c462f57b83bd72046cf4a6a9e7e6d23ba",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/include/autorace_control/vehicle_command.hpp",
       "destination": "packages/rubber_control/vendor/junho/include/autorace_control/vehicle_command.hpp",
-      "sha256": "8407b201886183e94d51c5dbb67bc07c605458d9904db1d9b9fa26406ae5d7d0"
+      "sha256": "8407b201886183e94d51c5dbb67bc07c605458d9904db1d9b9fa26406ae5d7d0",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/src/derivative_filter.cpp",
       "destination": "packages/rubber_control/vendor/junho/src/derivative_filter.cpp",
-      "sha256": "67dbdc4b31c7ab48126fde8b1bf07942bda85b8e127cde329e2cce9d8f0c1235"
+      "sha256": "67dbdc4b31c7ab48126fde8b1bf07942bda85b8e127cde329e2cce9d8f0c1235",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/src/lane_adapter.cpp",
       "destination": "packages/rubber_control/vendor/junho/src/lane_adapter.cpp",
-      "sha256": "35da8590bc557a195e60ed278747c44b897fa25b4f83bdc557fa89ef6d6b23ce"
+      "sha256": "35da8590bc557a195e60ed278747c44b897fa25b4f83bdc557fa89ef6d6b23ce",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/src/pd_controller.cpp",
       "destination": "packages/rubber_control/vendor/junho/src/pd_controller.cpp",
-      "sha256": "d315dd04c82ef81d497eb8696599fd6dd97e749dfcbdfce1d8ec895ece3b51be"
+      "sha256": "d315dd04c82ef81d497eb8696599fd6dd97e749dfcbdfce1d8ec895ece3b51be",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/src/pure_pursuit.cpp",
       "destination": "packages/rubber_control/vendor/junho/src/pure_pursuit.cpp",
-      "sha256": "b12eb367e6001429611cf3ccece9de9d53bf39c8a7857003aa3a5484f51252f2"
+      "sha256": "b12eb367e6001429611cf3ccece9de9d53bf39c8a7857003aa3a5484f51252f2",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/src/steering_limiter.cpp",
       "destination": "packages/rubber_control/vendor/junho/src/steering_limiter.cpp",
-      "sha256": "b01c9c8f1f64768193de0fb360674bb7f2ef1b93a9faf70ced9503e7c942895e"
+      "sha256": "b01c9c8f1f64768193de0fb360674bb7f2ef1b93a9faf70ced9503e7c942895e",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/test/test_lane_adapter.cpp",
       "destination": "packages/rubber_control/vendor/junho/test/test_lane_adapter.cpp",
-      "sha256": "e4c68df3584cf222cbcc069ba93ad8b8f24f1c8faa8db05aa5f055eb7016501a"
+      "sha256": "e4c68df3584cf222cbcc069ba93ad8b8f24f1c8faa8db05aa5f055eb7016501a",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/test/test_pd.cpp",
       "destination": "packages/rubber_control/vendor/junho/test/test_pd.cpp",
-      "sha256": "c2946fc082b9075ae567377297dc5c63274b38ecc7e637d322a8747c21bbad5a"
+      "sha256": "c2946fc082b9075ae567377297dc5c63274b38ecc7e637d322a8747c21bbad5a",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/packages/rubber_control/vendor/junho/test/test_pure_pursuit.cpp",
       "destination": "packages/rubber_control/vendor/junho/test/test_pure_pursuit.cpp",
-      "sha256": "5b5551c91e93e2678ad8162d4f06c69fea2247fe6f9a1b3ca504bab3cc6ee4f0"
+      "sha256": "5b5551c91e93e2678ad8162d4f06c69fea2247fe6f9a1b3ca504bab3cc6ee4f0",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
-      "source": "src/rubber_control/packages/rubber_control_msgs/CMakeLists.txt",
+      "source": "src/rubber_control_msgs/CMakeLists.txt",
       "destination": "packages/rubber_control_msgs/CMakeLists.txt",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
       "sha256": "64732aebedea57b888076a779c7b98e801605c4b6f13d920fc52ff6a53ba298d"
     },
     {
-      "source": "src/rubber_control/packages/rubber_control_msgs/msg/ConeTrajectory.msg",
+      "source": "src/rubber_control_msgs/msg/ConeTrajectory.msg",
       "destination": "packages/rubber_control_msgs/msg/ConeTrajectory.msg",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
       "sha256": "cfc8e181c7a7e943ac04a91bd85d7dcf687afeda30efc8ea388e3b5aa9102c15"
     },
     {
-      "source": "src/rubber_control/packages/rubber_control_msgs/package.xml",
+      "source": "src/rubber_control_msgs/package.xml",
       "destination": "packages/rubber_control_msgs/package.xml",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
       "sha256": "b548786df436b08ad6024b9193636e888e1b79780100a709575e5168bc69a2c2"
-    },
-    {
-      "source": "src/rubber_control/packages/cone_planner_comparison/cpp/boundary_constraints.hpp",
-      "destination": "packages/cone_planner_comparison/cpp/boundary_constraints.hpp",
-      "sha256": "77ebb7b98d39b664f62b485b10e49873502fc4448779277e26d9082c2191c812"
-    },
-    {
-      "source": "src/rubber_control/packages/cone_planner_comparison/cpp/trajectory_cost.hpp",
-      "destination": "packages/cone_planner_comparison/cpp/trajectory_cost.hpp",
-      "sha256": "8bb47d4ca1fda914520c86012503fc1b5dd9028815e27d358afc8f4b41c23d73"
-    },
-    {
-      "source": "src/rubber_control/packages/cone_planner_comparison/LICENSE",
-      "destination": "packages/cone_planner_comparison/LICENSE",
-      "sha256": "73d45631f6f63b3e4b8109cd5a6452f13c8c95bf1dc4c2fdd966a4ac9786faf2"
-    },
-    {
-      "source": "src/rubber_control/packages/rubber_cone/config/good_rubber.yaml",
-      "destination": "packages/rubber_cone/config/good_rubber.yaml",
-      "sha256": "a0104a9b8f1401fbfb42d0b3e976753217dae2d6ef77438773a662217b71022c"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/utils/KDTree.hpp",
-      "destination": "vendor/urinay/include/utils/KDTree.hpp",
-      "sha256": "749b60a3f8b0fb7b73fef126f6c37e016cde62bacf57e505fdfff72c944d6c2c"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/utils/constants.hpp",
-      "destination": "vendor/urinay/include/utils/constants.hpp",
-      "sha256": "ae1f02e511e441682fbb0ef7cd60bfb7a2564a7bb91e2e9c4fdd2f34597366cf"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/utils/definitions.hpp",
-      "destination": "vendor/urinay/include/utils/definitions.hpp",
-      "sha256": "4b7b1ca8d0a1832481e003215861ec330875ca377881e3f20176413697baf11c"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/utils/Params.hpp",
-      "destination": "vendor/urinay/include/utils/Params.hpp",
-      "sha256": "fc8619a779eb2b299aae5e5fb34e74d1ef22f59c97a3b0de31fe17aff0c0f80a"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/utils/Failsafe.hpp",
-      "destination": "vendor/urinay/include/utils/Failsafe.hpp",
-      "sha256": "6bc79daba883cd1a9364bcdee3673a6b8d766caf789d67f7d9f8681dee731c94"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/modules/WayComputer.hpp",
-      "destination": "vendor/urinay/include/modules/WayComputer.hpp",
-      "sha256": "e5b731d8b496059222f7fddf4faefcd7fa96853398032535de0469fcfd2b63be"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/modules/DelaunayTri.hpp",
-      "destination": "vendor/urinay/include/modules/DelaunayTri.hpp",
-      "sha256": "cb0c1e0b90d9c4934cd5c5bb1bbfc854c4e33e2a65d8749787581c2a22d530f7"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/structures/Node.hpp",
-      "destination": "vendor/urinay/include/structures/Node.hpp",
-      "sha256": "1744e05c2eeda17afc655f33f5eebd3e95d2f76e757586c80089b4c9ff96053f"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/structures/Triangle.hpp",
-      "destination": "vendor/urinay/include/structures/Triangle.hpp",
-      "sha256": "c7ec692d215d1e579ad692f938cba6ced939ae0d81a0e8b0546afba926b5ac51"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/structures/TraceBuffer.hpp",
-      "destination": "vendor/urinay/include/structures/TraceBuffer.hpp",
-      "sha256": "80f9dbd184c473c8f172f40d903a94f815cc9e1e45d563fe550d48c9928dd04d"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/structures/Edge.hpp",
-      "destination": "vendor/urinay/include/structures/Edge.hpp",
-      "sha256": "c948db565b18ff1434f3b153bb3a43598707bfc2ba83bf3d31130e5840eb1fcb"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/structures/Trace.hpp",
-      "destination": "vendor/urinay/include/structures/Trace.hpp",
-      "sha256": "e2a8863964beba1076d6866f01b523dd42a3b62b7ceae60e19536f368a2a3845"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/structures/Point.hpp",
-      "destination": "vendor/urinay/include/structures/Point.hpp",
-      "sha256": "b7f370fe7de0da040cd3329265fc86719c36b1a3233776dc064f7e44143b591a"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/structures/Circle.hpp",
-      "destination": "vendor/urinay/include/structures/Circle.hpp",
-      "sha256": "0e6696603723f4450ed72a4242d1c60e42fd776b4fb86cd75da72ec1a37e7b69"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/include/structures/Vector.hpp",
-      "destination": "vendor/urinay/include/structures/Vector.hpp",
-      "sha256": "0dcf7195bfeadf9b74203e4cd8403dc990ef957fb2bf3accccbf11e34ccad234"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/src/structures/Triangle.cpp",
-      "destination": "vendor/urinay/src/structures/Triangle.cpp",
-      "sha256": "8379ef61ece651de1320300c0855f4c8b1e48e3f7451de1504fadf5a7bc29beb"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/src/structures/Edge.cpp",
-      "destination": "vendor/urinay/src/structures/Edge.cpp",
-      "sha256": "811108e24e8626fff8bc612fb3d2fc0feb5a498ea6f77ea3f28db98960755230"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/src/structures/Vector.cpp",
-      "destination": "vendor/urinay/src/structures/Vector.cpp",
-      "sha256": "f5a59ea6a2cb04e5539d007725d3cb03dd253e784adff5809b424221b897ba82"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/src/structures/Circle.cpp",
-      "destination": "vendor/urinay/src/structures/Circle.cpp",
-      "sha256": "4e9b248156a5e1d8a6be10fb7722454cdff688d34cf705c00712737e23c930d0"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/src/structures/Point.cpp",
-      "destination": "vendor/urinay/src/structures/Point.cpp",
-      "sha256": "9753d76d5601b7e9ab5b0d20cb0916a12c9d84f711e0ead9267857e05852a73e"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/src/structures/Node.cpp",
-      "destination": "vendor/urinay/src/structures/Node.cpp",
-      "sha256": "cecd50cbd2563c59841e56eb0b1805a45fa4dd92db6281ea16294f46aea08d10"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/src/structures/TraceBuffer.cpp",
-      "destination": "vendor/urinay/src/structures/TraceBuffer.cpp",
-      "sha256": "522441743e17f275c6e958628eb35bf57f3d2f94daa37a5d1b72017472168ae7"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/src/structures/Trace.cpp",
-      "destination": "vendor/urinay/src/structures/Trace.cpp",
-      "sha256": "dca2261291d9a6ba756105ca75f02fb8b14b42ad483b00638bd4d8c32a2c659c"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/src/modules/DelaunayTri.cpp",
-      "destination": "vendor/urinay/src/modules/DelaunayTri.cpp",
-      "sha256": "fbbfc85d6b42c8f743e637f4f99da19d90fc606674da39133cfff825f1423f19"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/src/modules/WayComputer.cpp",
-      "destination": "vendor/urinay/src/modules/WayComputer.cpp",
-      "sha256": "d78ff32f9cafe0927ba668ec7a4c4ff7d5c23e5666bdd9cb835602f7c06d7d8c"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/src/utils/KDTree.cpp",
-      "destination": "vendor/urinay/src/utils/KDTree.cpp",
-      "sha256": "e917ba805e116a3349fffbdbc15f4e662dfb72a3cc5e78367717f75deb6237c7"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/src/utils/Failsafe.cpp",
-      "destination": "vendor/urinay/src/utils/Failsafe.cpp",
-      "sha256": "6371b145700506fb65de4771bb28f74d113ca2d745a8f466fdbbddb1e1fcadde"
-    },
-    {
-      "source": "src/rubber_control/vendor/urinay/LICENSE",
-      "destination": "vendor/urinay/LICENSE",
-      "sha256": "73d45631f6f63b3e4b8109cd5a6452f13c8c95bf1dc4c2fdd966a4ac9786faf2"
     },
     {
       "source": "src/rubber_control/patches/urinay.patch",
       "destination": "patches/urinay.patch",
-      "sha256": "6179086adc242768293e285074b26b91019b079ef992208a240cf0810b9bce77"
+      "sha256": "6179086adc242768293e285074b26b91019b079ef992208a240cf0810b9bce77",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
       "source": "src/rubber_control/patches/urinay_float_abs.patch",
       "destination": "patches/urinay_float_abs.patch",
-      "sha256": "9a6a9c8aefbec8a61230948021aea7df88380bfed246ff9cfe9c44510ada8262"
+      "sha256": "9a6a9c8aefbec8a61230948021aea7df88380bfed246ff9cfe9c44510ada8262",
+      "source_commit": "51391faef70a69169f3cd947231c70c0681311aa"
     },
     {
-      "source": "src/rubber_control/scripts/run_cpp_rubber.sh",
-      "destination": "scripts/run_cpp_rubber.sh",
-      "sha256": "6890aad6baf38a7f215d5cf0f860ae3b954562ddf4f15777ea5ec519ba7d5e77"
-    },
-    {
-      "source": "src/rubber_control/scripts/run_light_cpp_rubber.sh",
-      "destination": "scripts/run_light_cpp_rubber.sh",
-      "sha256": "785168c2ae8f4e9f0542190b4d4f4a9d0363ca8849887322e3101fdb3837956e"
-    },
-    {
-      "source": "LICENSE",
-      "destination": "LICENSE",
+      "source": "src/rubber_cone_cpp/vendor/urinay/LICENSE",
+      "destination": "vendor/urinay/LICENSE",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
       "sha256": "73d45631f6f63b3e4b8109cd5a6452f13c8c95bf1dc4c2fdd966a4ac9786faf2"
     },
     {
-      "source": "docs/results/cpp_arc_gate_20261112/report.json",
-      "destination": "docs/validation/original_gate_report.json",
-      "sha256": "95889a2274ffee313cf87c1a3947a4b5cce7fb1010dcd5c5ddf6395f1027e7b7"
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/modules/DelaunayTri.hpp",
+      "destination": "vendor/urinay/include/modules/DelaunayTri.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "cb0c1e0b90d9c4934cd5c5bb1bbfc854c4e33e2a65d8749787581c2a22d530f7"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/modules/WayComputer.hpp",
+      "destination": "vendor/urinay/include/modules/WayComputer.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "e5b731d8b496059222f7fddf4faefcd7fa96853398032535de0469fcfd2b63be"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/structures/Circle.hpp",
+      "destination": "vendor/urinay/include/structures/Circle.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "0e6696603723f4450ed72a4242d1c60e42fd776b4fb86cd75da72ec1a37e7b69"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/structures/Edge.hpp",
+      "destination": "vendor/urinay/include/structures/Edge.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "c948db565b18ff1434f3b153bb3a43598707bfc2ba83bf3d31130e5840eb1fcb"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/structures/Node.hpp",
+      "destination": "vendor/urinay/include/structures/Node.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "1744e05c2eeda17afc655f33f5eebd3e95d2f76e757586c80089b4c9ff96053f"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/structures/Point.hpp",
+      "destination": "vendor/urinay/include/structures/Point.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "b7f370fe7de0da040cd3329265fc86719c36b1a3233776dc064f7e44143b591a"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/structures/Trace.hpp",
+      "destination": "vendor/urinay/include/structures/Trace.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "e2a8863964beba1076d6866f01b523dd42a3b62b7ceae60e19536f368a2a3845"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/structures/TraceBuffer.hpp",
+      "destination": "vendor/urinay/include/structures/TraceBuffer.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "80f9dbd184c473c8f172f40d903a94f815cc9e1e45d563fe550d48c9928dd04d"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/structures/Triangle.hpp",
+      "destination": "vendor/urinay/include/structures/Triangle.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "c7ec692d215d1e579ad692f938cba6ced939ae0d81a0e8b0546afba926b5ac51"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/structures/Vector.hpp",
+      "destination": "vendor/urinay/include/structures/Vector.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "0dcf7195bfeadf9b74203e4cd8403dc990ef957fb2bf3accccbf11e34ccad234"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/utils/Failsafe.hpp",
+      "destination": "vendor/urinay/include/utils/Failsafe.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "6bc79daba883cd1a9364bcdee3673a6b8d766caf789d67f7d9f8681dee731c94"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/utils/KDTree.hpp",
+      "destination": "vendor/urinay/include/utils/KDTree.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "749b60a3f8b0fb7b73fef126f6c37e016cde62bacf57e505fdfff72c944d6c2c"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/utils/Params.hpp",
+      "destination": "vendor/urinay/include/utils/Params.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "fc8619a779eb2b299aae5e5fb34e74d1ef22f59c97a3b0de31fe17aff0c0f80a"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/utils/constants.hpp",
+      "destination": "vendor/urinay/include/utils/constants.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "ae1f02e511e441682fbb0ef7cd60bfb7a2564a7bb91e2e9c4fdd2f34597366cf"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/include/utils/definitions.hpp",
+      "destination": "vendor/urinay/include/utils/definitions.hpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "4b7b1ca8d0a1832481e003215861ec330875ca377881e3f20176413697baf11c"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/src/modules/DelaunayTri.cpp",
+      "destination": "vendor/urinay/src/modules/DelaunayTri.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "fbbfc85d6b42c8f743e637f4f99da19d90fc606674da39133cfff825f1423f19"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/src/modules/WayComputer.cpp",
+      "destination": "vendor/urinay/src/modules/WayComputer.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "d78ff32f9cafe0927ba668ec7a4c4ff7d5c23e5666bdd9cb835602f7c06d7d8c"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/src/structures/Circle.cpp",
+      "destination": "vendor/urinay/src/structures/Circle.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "4e9b248156a5e1d8a6be10fb7722454cdff688d34cf705c00712737e23c930d0"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/src/structures/Edge.cpp",
+      "destination": "vendor/urinay/src/structures/Edge.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "811108e24e8626fff8bc612fb3d2fc0feb5a498ea6f77ea3f28db98960755230"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/src/structures/Node.cpp",
+      "destination": "vendor/urinay/src/structures/Node.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "cecd50cbd2563c59841e56eb0b1805a45fa4dd92db6281ea16294f46aea08d10"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/src/structures/Point.cpp",
+      "destination": "vendor/urinay/src/structures/Point.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "9753d76d5601b7e9ab5b0d20cb0916a12c9d84f711e0ead9267857e05852a73e"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/src/structures/Trace.cpp",
+      "destination": "vendor/urinay/src/structures/Trace.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "dca2261291d9a6ba756105ca75f02fb8b14b42ad483b00638bd4d8c32a2c659c"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/src/structures/TraceBuffer.cpp",
+      "destination": "vendor/urinay/src/structures/TraceBuffer.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "522441743e17f275c6e958628eb35bf57f3d2f94daa37a5d1b72017472168ae7"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/src/structures/Triangle.cpp",
+      "destination": "vendor/urinay/src/structures/Triangle.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "8379ef61ece651de1320300c0855f4c8b1e48e3f7451de1504fadf5a7bc29beb"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/src/structures/Vector.cpp",
+      "destination": "vendor/urinay/src/structures/Vector.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "f5a59ea6a2cb04e5539d007725d3cb03dd253e784adff5809b424221b897ba82"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/src/utils/Failsafe.cpp",
+      "destination": "vendor/urinay/src/utils/Failsafe.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "6371b145700506fb65de4771bb28f74d113ca2d745a8f466fdbbddb1e1fcadde"
+    },
+    {
+      "source": "src/rubber_cone_cpp/vendor/urinay/src/utils/KDTree.cpp",
+      "destination": "vendor/urinay/src/utils/KDTree.cpp",
+      "source_commit": "0a3aab61ae93d8fc87584fd36f2c422fff9cef19",
+      "sha256": "e917ba805e116a3349fffbdbc15f4e662dfb72a3cc5e78367717f75deb6237c7"
     }
   ]
 }
